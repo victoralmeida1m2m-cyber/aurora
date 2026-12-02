@@ -1,0 +1,2 @@
+AURORA 3.3 — quatro capítulos animados.
+Extraia todos os arquivos do ZIP e abra index.html no Chrome ou Safari. Não abra o HTML isoladamente: as pastas images e videos são necessárias. Para publicar, envie a pasta inteira a uma hospedagem estática. Em celulares que bloqueiam reprodução automática, a imagem do cenário permanece visível; toque em um controle para permitir o vídeo quando o navegador aceitar. Os vídeos 01, 03 e 04 permanecem originais; 02 mantém a versão estabilizada anterior.

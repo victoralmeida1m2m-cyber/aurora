@@ -1,0 +1,6 @@
+AURORA 3.4 — projeto Vercel aurora, equipe victor-3c39.
+Extraia todos os arquivos. Abra o terminal nesta pasta.
+Com Node.js instalado, execute: npx vercel login
+Depois: npx vercel deploy --prod --scope victor-3c39
+O projeto já foi criado e está identificado em .vercel/project.json.
+Confira se o projeto de destino exibido é aurora antes de prosseguir.
