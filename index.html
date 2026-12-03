@@ -14,8 +14,9 @@
 .preview-wrap.mobile .preview-brand{max-width:88%;overflow-wrap:anywhere}
 @media(max-width:760px){.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-actions button{white-space:normal}.top-actions .saved{display:none}}
 /* 2.0.3 — continuous editorial mobile canvas */
+.preview-wrap.mobile{container-type:inline-size}
 .preview-wrap.mobile .preview{
- container-type:inline-size; --preview-art-height:clamp(170px,var(--preview-media-ratio,56.25cqw),285px); --preview-art-end:calc(52px + var(--preview-art-height));
+ container-type:normal; --preview-art-height:clamp(170px,var(--preview-media-ratio,56.25cqw),285px); --preview-art-end:calc(52px + var(--preview-art-height));
  aspect-ratio:auto;min-height:0;isolation:isolate;align-items:flex-start;justify-content:flex-start;
  padding-top:calc(var(--preview-art-end) - 24px);
  background:var(--studio-bg)!important;
