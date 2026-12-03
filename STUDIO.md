@@ -1,17 +1,12 @@
-# AURORA Studio 2.0 — editor visual
+# AURORA Studio 2.0.2
 
-Branch experimental, separada da main. Abra o Studio pela URL de preview da branch ou sirva index.html por HTTP.
+Editor no-code separado do site principal. Projetos permanecem armazenados no navegador.
 
-## Edição
-- Conteúdo: nome, capítulos, títulos, descrição, narrativa e ordem.
-- Design: 15 opções de fontes de título/texto, 6 paletas, cores individuais, escala, tracking e intensidade de sombra. Fontes externas têm fallback local.
-- Botões: História e Ação com estilos independentes (contorno, sólido, cápsula, vidro, texto, relevo), preenchimento, texto, borda e tamanho. Rótulo e posicionamento por capítulo. Desktop e celular independentes. Ative o modo mover para arrastar na prévia, ou use a grade/controles de posição.
-- Mídia: URL de imagem, upload de imagem otimizado, URL de vídeo e envio direto de MP4 de até 50 MiB. O vídeo é validado no navegador e persistido em IndexedDB. Recomenda-se MP4 H.264.
+- No celular, imagem/vídeo ficam em uma área própria, acima dos textos. Enquadramento sem corte por padrão, com opção de preencher e ajustar o foco. O tamanho da área acompanha as dimensões reais da mídia. Títulos não usam hifenização automática.
+- Exportar HTML: incorpora os MP4 locais e valida a quantidade de bytes codificados; tenta reprodução pelo endereço de dados e, em caso de falha, por Blob. Há controle manual de reprodução.
+- Exportar ZIP: inclui index.html e os MP4 locais em media/video-01.mp4 etc. Extraia e hospede os arquivos juntos, mantendo a estrutura. URLs externas e fontes externas continuam dependendo da conexão.
+- O visualizador de documentos do iPhone pode não permitir reproduzir um MP4 dentro de um HTML único. A opção recomendada para clientes é publicar o pacote em HTTP/HTTPS e compartilhar o link.
+- Limites: 50 MB por MP4, 150 MB de vídeos locais por exportação. Recomenda-se H.264, yuv420p, MP4 com faststart. Não há conversão automática de codec.
+- Não há upload na nuvem, autenticação, publicação automática de clientes ou sincronização entre dispositivos. Preserve os dados do site no navegador; limpar o armazenamento apaga os projetos locais.
 
-## Exportação
-A prévia completa e o HTML exportado usam o mesmo gerador de experiência com as configurações de design. Os MP4 locais são incorporados ao HTML exportado; limite de 150 MiB de vídeos locais por exportação, com tamanho final maior devido ao Base64. Mídias por URL continuam externas. Fontes Google exigem conexão e possuem alternativas. A prévia completa usa URLs de Blob temporárias.
-
-## Limites
-Não há backend, upload para nuvem, autenticação nem cobrança. Projetos são locais (localStorage) e MP4 são locais (IndexedDB), vinculados ao navegador/origem. Limpar dados do site apaga os projetos locais; exporte antes. Não há sincronização entre dispositivos. A Vercel fornece prévia da branch; não há publicação automática dos sites dos clientes.
-
-O AURORA original permanece na main e em experience.html. VESPER e Refúgio continuam disponíveis como modelos de teste.
+A main e os cenários originais do AURORA foram preservados.
