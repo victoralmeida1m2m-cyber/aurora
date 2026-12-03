@@ -1,12 +1,16 @@
-# AURORA Studio 2.0.2
+# AURORA Studio 2.2 — Creative Control
 
-Editor no-code separado do site principal. Projetos permanecem armazenados no navegador.
+Editor manual, desktop, sem IA e sem novos serviços pagos. Mantém a interface em três painéis. Os projetos existentes continuam no armazenamento local.
 
-- No celular, imagem/vídeo ficam em uma área própria, acima dos textos. Enquadramento sem corte por padrão, com opção de preencher e ajustar o foco. O tamanho da área acompanha as dimensões reais da mídia. Títulos não usam hifenização automática.
-- Exportar HTML: incorpora os MP4 locais e valida a quantidade de bytes codificados; tenta reprodução pelo endereço de dados e, em caso de falha, por Blob. Há controle manual de reprodução.
-- Exportar ZIP: inclui index.html e os MP4 locais em media/video-01.mp4 etc. Extraia e hospede os arquivos juntos, mantendo a estrutura. URLs externas e fontes externas continuam dependendo da conexão.
-- O visualizador de documentos do iPhone pode não permitir reproduzir um MP4 dentro de um HTML único. A opção recomendada para clientes é publicar o pacote em HTTP/HTTPS e compartilhar o link.
-- Limites: 50 MB por MP4, 150 MB de vídeos locais por exportação. Recomenda-se H.264, yuv420p, MP4 com faststart. Não há conversão automática de codec.
-- Não há upload na nuvem, autenticação, publicação automática de clientes ou sincronização entre dispositivos. Preserve os dados do site no navegador; limpar o armazenamento apaga os projetos locais.
+- Conteúdo: duplicar capítulos, reordenar e editar textos. Links internos acompanham a reordenação.
+- Menu de projeto: duplicar, salvar/importar backup .aurora e excluir com confirmação. Importação cria uma cópia nova, sem sobrescrever outros projetos.
+- Histórico: desfazer/refazer alterações do projeto durante a sessão, limitado a 30 entradas e 16 milhões de caracteres de snapshots. Ctrl+Z e Ctrl+Shift+Z fora dos campos de texto. Exclusão integral do projeto não é desfeita. Mídias necessárias ao histórico não são descartadas durante a sessão.
+- Layout: 6 composições (original, cinema, editorial, invertido, central e minimal), deslocamento independente de título, descrição, identificador e marca, guias de centro e logotipo PNG.
+- Botões: ação original, link HTTP/HTTPS externo ou navegação para capítulo.
+- Mídia: reutilização de fotos e vídeos vinculados a projetos existentes; brilho, contraste, saturação, temperatura (sépia) e desfoque por cena.
+- Motion: presets de entrada, duração, atraso, zoom e pan em imagens estáticas. Respeita preferência por movimento reduzido.
+- Exportação HTML/ZIP: mantém os recursos acima, com adaptação básica para telas menores. Posicionamento livre é desktop. Logo no cabeçalho; se deslocado em um capítulo, aparece também naquela cena.
+- Backup contém dados do projeto e MP4 locais (até 50 MB cada, 150 MB no total, arquivo de backup até 220 MB). Imagens importadas como data URLs são preservadas; URLs externas e recursos dos modelos continuam dependentes de seus endereços. Importação exige espaço local disponível.
+- Limitações: armazenamento local, não há login, sincronização, IA ou publicação automática; a biblioteca de mídias reutiliza arquivos vinculados a projetos, não é um armazenamento independente. Histórico não persiste após fechar/recarregar o editor. Limites do navegador continuam válidos.
 
-A main e os cenários originais do AURORA foram preservados.
+Validação: sintaxe JS do editor/exportador, referências de controles, dados de layout/motion/filtros/links no HTML gerado, sanitização de importação e remapeamento de capítulos. Testes interativos completos em navegador ainda necessários.
