@@ -104,33 +104,19 @@
 .top .studio-brand{flex:0 0 auto;gap:11px;align-items:center;min-width:0}.studio-mark{width:44px;height:44px;display:inline-flex;justify-content:center;align-items:center;flex:none;background:#f7f4eb;border:1px solid #e2dfd3;border-radius:10px;overflow:hidden;vertical-align:middle}.studio-mark img{display:block;width:100%;height:100%;object-fit:contain}.studio-wordmark{font-size:16px;letter-spacing:.145em;font-weight:650;line-height:1.18;color:#f0f1eb;white-space:nowrap}.studio-wordmark small{margin-top:5px;font-size:8px;letter-spacing:.13em;color:var(--muted);font-weight:500}.studio-mark-large{width:76px;height:76px;border-radius:18px;margin-bottom:12px}.desktop-notice .studio-mark{align-self:center}@media(max-width:1050px){.top .studio-brand{gap:8px}.studio-mark{width:39px;height:39px}.studio-wordmark{font-size:14px}.studio-wordmark small{font-size:7px;letter-spacing:.10em}.studio-mark-large{width:76px;height:76px}}
 </style><link rel="stylesheet" href="studio-skins.css"><link rel="stylesheet" href="studio-folders.css"><link rel="stylesheet" href="studio-ux.css"><link rel="stylesheet" href="studio-composer.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style>
 /* Studio workspace */
-html[data-shell=studio] .studio-text-tools {
- order:-1; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
- padding:8px; border:1px solid var(--line); border-radius:9px; background:var(--panel);
-}
-html[data-shell=studio] .studio-text-formatting { display:flex; gap:8px; align-items:center; flex:1; flex-wrap:wrap; }
-html[data-shell=studio] .studio-text-formatting label { display:flex; gap:6px; align-items:center; margin:0; }
-html[data-shell=studio] .studio-text-formatting label:first-child { flex:1; min-width:min(100%,174px); }
-html[data-shell=studio] .studio-text-formatting :is(select,input) { margin:0; padding:6px; min-height:36px; }
-html[data-shell=studio] .studio-text-formatting input { width:75px; }
-html[data-shell=studio] .preview>.studio-inline-text {
- position:absolute; z-index:50; margin:0; min-height:0; resize:none; overflow:auto;
- border:1px solid var(--accent); outline-offset:1px; border-radius:3px; padding:2px 4px;
- line-height:1.1; touch-action:auto; user-select:text; box-shadow:0 4px 14px #0008;
-}
-@media(max-width:560px) {
- html[data-shell=studio] .studio-text-tools>button { min-height:40px; }
- html[data-shell=studio] .studio-text-formatting { flex-basis:100%; }
-}
-html[data-shell=studio] .studio-text-hint { color:var(--muted); font-size:12px; }
-html[data-shell=studio] .studio-text-placement .v4-editor-stage,
-html[data-shell=studio] .studio-text-placement .v4-editor-stage * { cursor:crosshair; touch-action:none; }
-html[data-shell=studio] .studio-text-outline {
- position:absolute; z-index:49; pointer-events:none; border:1px dashed #95deff; background:#95deff1c;
-}
-html[data-shell=studio] .preview>.studio-inline-text[data-text-mode=point] {
- field-sizing:content; width:auto!important; height:auto!important; min-width:min(80px,100%); min-height:1.2em;
-}
+html[data-simple=true] .studio-simple-form { display:grid; gap:12px; }
+html[data-simple=true] .studio-simple-form > label,
+html[data-simple=true] .studio-simple-form select { margin-bottom:0; }
+html[data-simple=true] .studio-simple-form h3 { margin:6px 0 0; font-size:13px; }
+html[data-simple=true] .studio-simple-details { padding-top:12px; border-top:1px solid var(--line); }
+html[data-simple=true] .studio-simple-details summary { cursor:pointer; color:var(--text); }
+html[data-simple=true] .studio-simple-details[open] summary { margin-bottom:12px; }
+html[data-simple=true] .studio-previous-scene { margin-bottom:16px; }
+html[data-simple=true] #wbProjectsToggle,html[data-simple=true] #uxPreviewNote { display:none!important; }
+html[data-simple=true] .side .project-list { margin-bottom:22px; }
+html[data-simple=true] #uxMediaBox { padding:0; border:0; background:transparent; }
+html[data-simple=true] .workspace > .canvas { order:0; }
+
 .v4-layer[data-text-mode=point] { width:max-content!important; height:auto!important; }
 .v4-layer[data-text-mode=point] .v4-content { width:auto; height:auto; }
 .v4-layer[data-text-mode=point] .v4-words { width:auto; white-space:pre; overflow-wrap:normal; min-width:1ch; }
@@ -798,7 +784,7 @@ fgDialog.addEventListener('close',()=>{if(fgDialog.open)return;fgCancelMotion();
 
 
 /* AURORA UX 3.0 — native editor orchestration; no storage/schema or export migration. */
-const uxParams=new URLSearchParams(location.search),uxModern=uxParams.get('ux')!=='classic';
+const uxParams=new URLSearchParams(location.search),uxModern=true;
 const uxContext=$('uxContext'),uxNames={title:'Título principal',description:'Descrição',kicker:'Identificador do capítulo',brand:'Marca / logotipo',story:'Botão de história',action:'Botão de ação',media:'Mídia de fundo'};
 let uxSelected='',uxTesting=false,uxZoom=100,uxDrag=null,uxSlots=[],uxUpdating=false,uxLinksOpen=false;
 function uxLabel(id){return $(id).closest('label')||$(id)}
@@ -963,243 +949,41 @@ function v4PanelRender(){const p=$('v4Panel'),lp=$('v41Layers'),scroll=lp.queryS
  if(l.type==='button'){const t=v4Section(p,'Ação do botão');v4Field(t,'Destino','destination',l.destination,'select',{values:[['next','Próximo capítulo'],['chapter','Capítulo específico'],['link','Link externo']],disabled:l.locked});if(l.destination==='chapter')v4Field(t,'Capítulo','target',l.target,'select',{values:project().chapters.map((c,i)=>[i,c.name]),disabled:l.locked,change:v=>v4Change('target',Number(v))});if(l.destination==='link')v4Field(t,'Endereço','link',l.link,'url',{disabled:l.locked})}
  const mask=v4Section(p,'Formato da camada',false);v4Field(mask,'Formato','mask',l.mask,'select',{values:[['rectangle','Retângulo'],['rounded','Arredondado'],['circle','Elipse'],['arch','Arco'],['triangle','Triângulo'],['diagonal','Diagonal'],...(l.mask==='custom'?[['custom','Recorte anterior (preservado)']]:[])],disabled:l.locked});if(l.mask==='rounded')v4Field(mask,'Raio (%)','radius',l.radius,'number',{min:0,max:50,disabled:l.locked});if(l.mask==='custom')mask.append(v4Node('p','subtle','Recorte de uma versão anterior. Escolha outro formato apenas se quiser substituí-lo.'));
  const fx=v4Section(p,'Aparência e efeitos',false);if(l.type==='shape'||l.type==='button')v4Field(fx,'Preenchimento','fill',l.fill,'color',{disabled:l.locked});for(const [k,n,min,max,step] of [['opacity','Opacidade (%)',0,100,1],['shadow','Sombra (%)',0,100,1],['blur','Desfoque',0,3,.1],['border','Espessura da borda',0,3,.1]])v4Field(fx,n,k,l[k],'number',{min,max,step,disabled:l.locked});v4Field(fx,'Cor da borda','borderColor',l.borderColor,'color',{disabled:l.locked});if(l.blend!=='normal'){fx.append(v4Node('p','subtle','Mesclagem de versão anterior preservada.'));fx.append(v4Btn('Restaurar mesclagem normal',()=>v4Change('blend','normal'),l.locked))}p.append(geo.parentElement);for(const section of p.querySelectorAll('details.v4-section')){const title=section.querySelector('summary').textContent;if(sections.has(title))section.open=sections.get(title)}}
-function v4RenderStage(){if(!v4Stage)return;v4Stage.hidden=!v4Active();pv.classList.toggle('v4-on',v4Active());if(!v4Active()){v4Stage.replaceChildren();return}const d=v4Doc(),test=uxTesting;loadProjectFonts(project());v4Stage.style.background=d.background;v4Stage.innerHTML=d.layers.map((l,i)=>l.hidden?'':v4LayerHTML(l,i,v=>url(v),selected,project().chapters.length,!test)).join('');for(const el of v4Stage.children){const l=d.layers.find(a=>a.id===el.dataset.layerId);if(!l)continue;el.classList.toggle('is-selected',!test&&v4Selected.has(l.id));el.classList.toggle('is-locked',l.locked);if(!test){el.tabIndex=0;el.setAttribute('aria-label',l.name);if(v4Selected.has(l.id)&&!l.locked&&!v4Crop&&v4Selected.size===1&&l.textMode!=='point')for(const corner of ['nw','ne','sw','se']){const b=v4Node('span','v4-handle v4-'+corner);b.dataset.handle=corner;el.append(b)}}}}
-function v4Refresh(){if(!v4Stage)return;if(v4Last!==current()){v4Last=current();v4Selected.clear();v4Crop=false}const on=v4Active();document.documentElement.classList.toggle('v4-active',on&&uxModern);$('v4Toggle').hidden=on||!uxModern;$('v41Insert').hidden=!on||!uxModern;$('v41Layers').hidden=!on||!uxModern;$('v4Panel').hidden=!on||!uxModern;v4RenderStage();if(on&&uxModern)v4PanelRender()}
+function v4RenderStage(){
+ if(!v4Stage)return;
+ const active=v4Active();
+ v4Stage.hidden=!active;
+ pv.classList.toggle('v4-on',active);
+ if(!active){v4Stage.replaceChildren();return}
+ const composition=v4Doc();
+ loadProjectFonts(project());
+ v4Stage.style.background=composition.background;
+ v4Stage.innerHTML=composition.layers.map((layer,index)=>layer.hidden?'':v4LayerHTML(layer,index,value=>url(value),selected,project().chapters.length)).join('');
+}
+function v4Refresh(){if(v4Stage)v4RenderStage()}
 function v4PointerDown(e){if(!v4Active()||uxTesting||e.button!==0||uploading||exporting)return;e.preventDefault();e.stopPropagation();const el=e.target.closest('.v4-layer');if(!el){v4Selected.clear();v4Crop=false;v4Refresh();return}const l=v4Doc().layers.find(a=>a.id===el.dataset.layerId);if(!l)return;const handle=e.target.dataset.handle||'';if(!v4Selected.has(l.id)||e.shiftKey&&!handle){v4Pick(l.id,e.shiftKey);if(e.shiftKey)return}if(l.locked)return;v4Drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,r:v4Stage.getBoundingClientRect(),old:JSON.stringify(v4Doc()),items:v4Items().filter(a=>!a.locked).map(a=>({...a})),handle,crop:v4Crop&&['image','video'].includes(l.type),changed:false};v4Stage.setPointerCapture(e.pointerId)}
 function v4PointerMove(e){const d=v4Drag;if(!d||e.pointerId!==d.pointer)return;let dx=(e.clientX-d.x)/d.r.width*100,dy=(e.clientY-d.y)/d.r.height*100;if(!d.changed&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<3)return;d.changed=true;const first=d.items[0];if(!first)return;const snap=n=>e.altKey?n:Math.abs(n-Math.round(n/5)*5)<.6?Math.round(n/5)*5:n;if(!d.handle&&!d.crop){for(const [k,n] of [['X',first.x+dx],['Y',first.y+dy]]){if(!e.altKey&&Math.abs(n-Math.round(n/5)*5)<.6){v4Stage.dataset['snap'+k]='true';v4Stage.style.setProperty('--v4-guide-'+k.toLowerCase(),snap(n)+'%')}else delete v4Stage.dataset['snap'+k]}}for(const o of d.items){const l=v4Doc().layers.find(a=>a.id===o.id);if(!l)continue;if(d.crop){l.cropX=clamp(o.cropX-dx*2,0,100,50);l.cropY=clamp(o.cropY-dy*2,0,100,50)}else if(d.handle){const rad=o.rotate*Math.PI/180,px=dx*d.r.width/100,py=dy*d.r.height/100,rx=(px*Math.cos(rad)+py*Math.sin(rad))/d.r.width*100,ry=(-px*Math.sin(rad)+py*Math.cos(rad))/d.r.height*100;l.w=clamp(o.w+(d.handle.includes('w')?-rx:rx),1,200,o.w);l.h=e.shiftKey?clamp(l.w*o.h/o.w,1,200,o.h):clamp(o.h+(d.handle.includes('n')?-ry:ry),1,200,o.h);if(d.handle.includes('w'))l.x=clamp(o.x+o.w-l.w,-100,100,o.x);if(d.handle.includes('n'))l.y=clamp(o.y+o.h-l.h,-100,100,o.y)}else{l.x=clamp(o.x+snap(first.x+dx)-first.x,-100,100,o.x);l.y=clamp(o.y+snap(first.y+dy)-first.y,-100,100,o.y)}const node=v4Stage.querySelector('[data-layer-id="'+l.id+'"]');if(node){node.style.cssText=v4Outer(l,v4Doc().layers.indexOf(l));const media=node.querySelector('img,video');if(media)media.style.cssText=v4MediaStyle(l)}}}
 function v4PointerEnd(e,cancel=false){const d=v4Drag;if(!d||e.pointerId!==d.pointer)return;v4Drag=null;delete v4Stage.dataset.snapX;delete v4Stage.dataset.snapY;if(v4Stage.hasPointerCapture(e.pointerId))v4Stage.releasePointerCapture(e.pointerId);if(cancel)current().composition=JSON.parse(d.old);else if(d.changed){try{localStorage.setItem(key,JSON.stringify({projects,active}));save()}catch(err){current().composition=JSON.parse(d.old);notice('Sem espaço para salvar o movimento.')}}v4Refresh()}
-function v4Setup(){for(const p of projects)for(const c of p.chapters)if(c.composition)c.composition=v4Normalize(c.composition);v4Stage=v4Node('div','v4-artboard v4-editor-stage');v4Stage.id='v4Stage';v4Stage.setAttribute('aria-label','Composição livre do capítulo');pv.append(v4Stage);$('v4Toggle').onclick=v4ToggleMode;$('v41Media').onclick=()=>v4Library();$('v41Text').onclick=()=>v4Add('text');$('v41Shape').onclick=()=>v4Add('shape');$('v41Button').onclick=()=>v4Add('button');$('v4LibraryClose').onclick=()=>$('v4LibraryDialog').close();
- v4Stage.addEventListener('pointerdown',v4PointerDown);v4Stage.addEventListener('pointermove',v4PointerMove);v4Stage.addEventListener('pointerup',e=>v4PointerEnd(e));v4Stage.addEventListener('pointercancel',e=>v4PointerEnd(e,true));v4Stage.addEventListener('lostpointercapture',e=>v4PointerEnd(e));v4Stage.addEventListener('click',e=>{if(!uxTesting){e.preventDefault();e.stopPropagation();return}const link=e.target.closest('a.v4-link');if(link&&link.getAttribute('href').startsWith('#scene-')){e.preventDefault();selected=Math.min(project().chapters.length-1,Number(link.getAttribute('href').slice(7))||0);render()}});v4Stage.addEventListener('keydown',e=>{if(uxTesting)return;const el=e.target.closest('.v4-layer');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();v4Pick(el.dataset.layerId,e.shiftKey)}});
- document.addEventListener('keydown',e=>{if(!v4Active()||uxTesting||e.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]'))return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();v4Delete()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();v4Duplicate()}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&v4Selected.size){e.preventDefault();const n=e.shiftKey?1:.2;v4Write(()=>v4Items().filter(l=>!l.locked).forEach(l=>{if(e.key==='ArrowLeft')l.x=clamp(l.x-n,-100,100,l.x);if(e.key==='ArrowRight')l.x=clamp(l.x+n,-100,100,l.x);if(e.key==='ArrowUp')l.y=clamp(l.y-n,-100,100,l.y);if(e.key==='ArrowDown')l.y=clamp(l.y+n,-100,100,l.y)}))}});
- const prevRender=render;render=function(){prevRender();v4Refresh()};const prevPreview=previewDesign;previewDesign=function(){prevPreview();if(!v4Drag)v4RenderStage()};const prevTest=uxSetTesting;uxSetTesting=function(on){prevTest(on);v4Refresh()};const prevRemap=remapChapterTargets;remapChapterTargets=function(before,after){prevRemap(before,after);for(const c of after)for(const l of c.composition?.layers||[])if(l.type==='button'&&l.destination==='chapter'){const n=after.indexOf(before[l.target]);if(n<0){l.destination='next';l.target=0}else l.target=n}};if(uxModern){$('uxVersion').textContent='Studio 4.1';$('new').onclick=()=>{if(exporting||uploading)return;projects.push(blankDesign());active=projects.length-1;selected=0;ensure(project());current().composition=v4Seed();render();notice('Novo design criado em camadas.')};$('add').onclick=()=>{if(exporting||uploading)return;project().chapters.push(chapter('Novo capítulo','Um novo horizonte','Escreva sua descrição.'));selected=project().chapters.length-1;ensure(project());current().composition=v4Seed();render();notice('Capítulo adicionado em camadas.')}}document.title='AURORA Studio 4.1 — Compositor editorial'
-}
-
-function setupStudioTextTools(canvas,tools){
- const referenceWidth=1280;
- const minimumSize=Math.ceil(referenceWidth*.008);
- const maximumSize=referenceWidth*.30;
- const bar=v4Node('div','studio-text-tools');
- bar.setAttribute('role','group');
- bar.setAttribute('aria-label','Ferramentas de texto');
- const add=v4Btn('+ Texto',addText);
- const type=v4Btn('Digitar texto',()=>startTyping(v4Primary()));
- const formatting=v4Node('div','studio-text-formatting');
- const font=v4Field(formatting,'Fonte','font','Arial','select',{
-  groups:v4FontGroups,change:value=>changeFormat('font',value)
- });
- const size=v4Field(formatting,'Tamanho (px)','quickSize',77,'number',{
-  min:minimumSize,max:maximumSize,step:1,change:value=>{
-   if(Number.isFinite(value)&&value>0)
-    changeFormat('size',100*clamp(value,minimumSize,maximumSize,77)/referenceWidth);
-   sync();
+function v4Setup(){
+ for(const p of projects)for(const c of p.chapters)if(c.composition)c.composition=v4Normalize(c.composition);
+ v4Stage=v4Node('div','v4-artboard v4-editor-stage');
+ v4Stage.id='v4Stage';
+ v4Stage.setAttribute('aria-label','Composição anterior');
+ pv.append(v4Stage);
+ const previousRender=render;
+ render=function(){previousRender();v4Refresh()};
+ const previousPreview=previewDesign;
+ previewDesign=function(){previousPreview();v4RenderStage()};
+ const previousRemap=remapChapterTargets;
+ remapChapterTargets=function(before,after){
+  previousRemap(before,after);
+  for(const c of after)for(const layer of c.composition?.layers||[]){
+   if(layer.type!=='button'||layer.destination!=='chapter')continue;
+   const index=after.indexOf(before[layer.target]);
+   if(index<0){layer.destination='next';layer.target=0}
+   else layer.target=index;
   }
- });
- size.title='Tamanho em uma arte de referência com 1280 px de largura';
- const align=v4Field(formatting,'Alinhamento','quickAlign','left','select',{
-  values:[['left','Esquerda'],['center','Centro'],['right','Direita']],
-  change:value=>changeFormat('align',value)
- });
- const hint=v4Node('span','studio-text-hint','Clique para texto livre ou arraste para desenhar uma caixa.');
- const outline=v4Node('div','studio-text-outline');
- outline.setAttribute('aria-hidden','true');
- outline.hidden=true;
- pv.append(outline);
- const done=v4Btn('Concluir',()=>finishTyping(true,true));
- const cancel=v4Btn('Cancelar',()=>finishTyping(false,true));
- for(const action of [done,cancel])action.addEventListener('pointerdown',event=>event.preventDefault());
- bar.append(add,type,formatting,done,cancel,hint);
- tools.after(bar);
-
- let session=null,lastPress=null,armed=false,gesture=null;
- function editable(layer){return layer&&['text','button'].includes(layer.type)&&!layer.locked}
- function sync(){
-  const layer=v4Active()?v4Primary():null;
-  const available=v4Items().length===1&&editable(layer);
-  bar.hidden=uxTesting;
-  add.setAttribute('aria-pressed',String(armed));
-  hint.hidden=!armed;
-  type.hidden=!available||!!session||armed;
-  formatting.hidden=!available||armed;
-  done.hidden=cancel.hidden=!session;
-  if(available){
-   font.value=layer.font;
-   align.value=layer.align;
-   if(document.activeElement!==size)size.value=Math.round(referenceWidth*layer.size/100);
-  }
- }
- function addText(){
-  if(armed){leavePlacement();return}
-  if(!v4Active())v4ToggleMode();
-  if(!v4Active())return;
-  finishTyping(true);
-  armed=true;
-  pv.classList.add('studio-text-placement');
-  v4Stage.tabIndex=0;
-  v4Stage.focus({preventScroll:true});
-  sync();
- }
- function leavePlacement(){
-  armed=false;
-  gesture=null;
-  outline.hidden=true;
-  v4Stage.removeAttribute('tabindex');
-  pv.classList.remove('studio-text-placement');
-  sync();
- }
- function createText(bounds){
-  leavePlacement();
-  const previous=v4Primary()?.id;
-  v4Add('text',{...bounds,text:'',name:bounds.textMode==='box'?'Caixa de texto':'Texto livre'});
-  const layer=v4Primary();
-  if(layer?.id!==previous)startTyping(layer);
- }
- function point(event,rect){
-  return {x:clamp(100*(event.clientX-rect.left)/rect.width,0,100,0),
-   y:clamp(100*(event.clientY-rect.top)/rect.height,0,100,0)};
- }
- function placement(event){
-  const end=point(event,gesture.rect);
-  const dragged=Math.hypot(event.clientX-gesture.clientX,event.clientY-gesture.clientY)>=6;
-  if(!dragged)return {textMode:'point',x:Math.min(gesture.start.x,98),y:Math.min(gesture.start.y,98),w:20,h:12};
-  const x=Math.min(gesture.start.x,end.x,98),y=Math.min(gesture.start.y,end.y,98);
-  return {textMode:'box',x,y,w:Math.max(2,Math.abs(end.x-gesture.start.x)),h:Math.max(2,Math.abs(end.y-gesture.start.y))};
- }
- function changeFormat(key,value){
-  const layer=v4Primary();
-  if(!editable(layer)||v4Items().length!==1||layer[key]===value)return;
-  v4Change(key,value);
- }
- function finishTyping(commit,restoreFocus=false){
-  const edit=session;
-  if(!edit)return;
-  session=null;
-  const value=edit.field.value.slice(0,2000);
-  edit.field.remove();
-  const layer=edit.chapter===current()&&v4Doc()?.layers.find(item=>item.id===edit.layerId);
-  if(commit&&editable(layer)&&layer.text!==value)v4Write(()=>{layer.text=value});
-  else v4RenderStage();
-  sync();
-  if(restoreFocus)type.focus();
- }
- function startTyping(layer){
-  if(uxTesting||!editable(layer)||v4Items().length!==1)return;
-  if(session?.layerId===layer.id){session.field.focus();return}
-  finishTyping(true);
-  const field=v4Node('textarea','studio-inline-text');
-  field.setAttribute('aria-label',layer.type==='button'?'Digite o texto do botão':'Digite na arte');
-  field.maxLength=2000;
-  field.value=layer.text;
-  field.dataset.textMode=layer.textMode||'';
-  if(layer.textMode==='point')field.wrap='off';
-  field.placeholder='Digite seu texto';
-  session={field,chapter:current(),layerId:layer.id};
-  field.addEventListener('keydown',e=>{
-   if(e.key==='Escape'||e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
-    e.preventDefault();
-    e.stopPropagation();
-    finishTyping(e.key!=='Escape',true);
-   }
-  });
-  field.addEventListener('blur',e=>{
-   if(bar.contains(e.relatedTarget))return;
-   finishTyping(true);
-  });
-  pv.append(field);
-  positionEditor();
-  sync();
-  field.focus({preventScroll:true});
-  field.select();
- }
- function positionEditor(){
-  if(!session)return;
-  const {field,chapter,layerId}=session;
-  const layer=chapter===current()&&v4Active()&&v4Doc().layers.find(item=>item.id===layerId);
-  if(!editable(layer)){finishTyping(false);return}
-  const stageLayer=[...v4Stage.children].find(el=>el.dataset.layerId===layerId);
-  if(stageLayer)stageLayer.style.visibility='hidden';
-  const x=clamp(layer.x,0,98,0),y=clamp(layer.y,0,98,0);
-  const isNewText=layer.textMode==='point'||layer.textMode==='box';
-  Object.assign(field.style,{
-   left:x+'%',
-   top:y+'%',
-   width:Math.min(100-x,isNewText?layer.w:Math.max(30,layer.w))+'%',
-   height:Math.min(100-y,isNewText?layer.h:Math.max(20,layer.h))+'%',
-   maxWidth:(100-x)+'%',
-   maxHeight:(100-y)+'%',
-   fontFamily:fontStack(layer.font,'sans-serif'),
-   fontSize:Math.max(16,pv.clientWidth*layer.size/100)+'px',
-   fontWeight:String(layer.weight),
-   fontStyle:layer.italic?'italic':'normal',
-   textAlign:layer.align,
-   color:layer.color,
-   background:layer.type==='button'?layer.fill:'var(--panel)'
-  });
- }
- const stageRender=v4RenderStage;
- v4RenderStage=function(){stageRender();positionEditor()};
- const refresh=v4Refresh;
- v4Refresh=function(){refresh();sync()};
- $('v41Text').onclick=addText;
- new ResizeObserver(positionEditor).observe(pv);
- v4Stage.addEventListener('pointerdown',e=>{
-  if(!v4Active()||uxTesting||e.button!==0)return;
-  if(armed){
-   const rect=v4Stage.getBoundingClientRect();
-   if(!rect.width||!rect.height||gesture)return;
-   e.preventDefault();
-   e.stopImmediatePropagation();
-   gesture={id:e.pointerId,rect,start:point(e,rect),clientX:e.clientX,clientY:e.clientY};
-   v4Stage.setPointerCapture(e.pointerId);
-   return;
-  }
-  const id=e.target.closest('.v4-layer')?.dataset.layerId;
-  const layer=v4Doc().layers.find(item=>item.id===id);
-  const repeated=lastPress&&lastPress.id===id&&e.timeStamp-lastPress.time<400
-    &&Math.hypot(e.clientX-lastPress.x,e.clientY-lastPress.y)<8;
-  lastPress={id,time:e.timeStamp,x:e.clientX,y:e.clientY};
-  if(!session&&(!repeated||e.target.closest('[data-handle]')||!editable(layer)))return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  finishTyping(true);
-  if(layer){
-   v4Pick(id);
-   if(repeated&&editable(layer))startTyping(layer);
-  }
- },true);
- canvas.addEventListener('focusin',event=>{
-  if(session&&event.target!==session.field&&!bar.contains(event.target))finishTyping(true);
- });
- v4Stage.addEventListener('pointermove',e=>{
-  if(gesture?.id!==e.pointerId)return;
-  const bounds=placement(e);
-  outline.hidden=bounds.textMode!=='box';
-  Object.assign(outline.style,{left:bounds.x+'%',top:bounds.y+'%',width:bounds.w+'%',height:bounds.h+'%'});
- });
- v4Stage.addEventListener('pointerup',e=>{
-  if(gesture?.id!==e.pointerId)return;
-  const bounds=placement(e);
-  e.stopImmediatePropagation();
-  createText(bounds);
- },true);
- for(const event of ['pointercancel','lostpointercapture'])v4Stage.addEventListener(event,e=>{
-  if(gesture?.id===e.pointerId)leavePlacement();
- });
- v4Stage.addEventListener('keydown',e=>{
-  if(!armed||!['Escape','Enter',' '].includes(e.key))return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  if(e.key==='Escape'){leavePlacement();add.focus();return}
-  createText({textMode:'point',x:10,y:10,w:20,h:12});
- },true);
- canvas.addEventListener('focusout',e=>{
-  if(armed&&!canvas.contains(e.relatedTarget))leavePlacement();
- });
- const previousTesting=uxSetTesting;
- uxSetTesting=function(on){if(on){leavePlacement();finishTyping(true)}previousTesting(on);sync()};
- bar.addEventListener('focusout',e=>{
-  if(session&&e.relatedTarget!==session.field&&!bar.contains(e.relatedTarget))finishTyping(true);
- });
- sync();
+ };
 }
 
 function setupStudioWorkspace(){
@@ -1208,92 +992,93 @@ function setupStudioWorkspace(){
  const inspector=document.querySelector('.workspace > .inspector');
  const canvas=document.querySelector('.workspace > .canvas');
  const header=document.querySelector('body > .top');
- const tools=$('uxToolbar');
- const propertyTitle=inspector.querySelector('.inspector-heading h2');
- const chapterList=v4Node('section','studio-chapters');
- const chapterGroup=$('wbChapterGroup');
- const chapterHeading=chapterGroup.previousElementSibling;
- chapterList.append(chapterHeading,chapterGroup);
- const layers=$('v41Layers');
  const narrow=matchMedia('(max-width:1050px)');
- let section='chapters',drawer='',returnFocus=null;
+ let drawer='',returnFocus=null;
 
- const button=(label,action)=>v4Btn(label,action);
- function group(label,nodes){
-  const node=v4Node('div','studio-tool-group');
-  node.setAttribute('role','group');
-  node.setAttribute('aria-label',label);
-  node.append(...nodes);
-  return node;
- }
- function syncProperties(){
-  const count=v4Items().length;
-  propertyTitle.textContent=v4Active()?(count>1?count+' camadas selecionadas':v4Primary()?.name||'Capítulo'):uxNames[uxSelected]||'Capítulo';
- }
- function showSection(next){
-  section=next;
-  chapterList.hidden=next!=='chapters';
-  layerPanel.hidden=next!=='layers';
-  chapterTab.setAttribute('aria-pressed',String(next==='chapters'));
-  layerTab.setAttribute('aria-pressed',String(next==='layers'));
+ function details(label,...children){
+  const element=v4Node('details','studio-simple-details');
+  element.append(v4Node('summary','',label),...children);
+  return element;
  }
  function showDrawer(next,trigger){
   if(!narrow.matches)next='';
-  const old=drawer;
-  if(!old&&next)returnFocus=trigger||document.activeElement;
+  const previous=drawer;
+  if(!previous&&next)returnFocus=trigger||document.activeElement;
   drawer=next;
   root.dataset.drawer=drawer;
   header.inert=canvas.inert=!!drawer;
-  mobileChapters.setAttribute('aria-expanded',String(drawer==='navigation'&&section==='chapters'));
-  mobileLayers.setAttribute('aria-expanded',String(drawer==='navigation'&&section==='layers'));
-  mobileEdit.setAttribute('aria-expanded',String(drawer==='properties'));
-  if(drawer)(drawer==='properties'?closeProperties:closeNavigation).focus();
-  else if(old){if(narrow.matches)returnFocus?.focus();returnFocus=null}
+  chapterButton.setAttribute('aria-expanded',String(drawer==='navigation'));
+  editButton.setAttribute('aria-expanded',String(drawer==='properties'));
+  if(drawer)(drawer==='navigation'?closeNavigation:closeProperties).focus();
+  else if(previous){if(narrow.matches)returnFocus?.focus();returnFocus=null}
  }
 
  side.id='studioNavigation';
  inspector.id='studioProperties';
- const closeNavigation=button('Fechar',()=>showDrawer(''));
- const closeProperties=button('Fechar',()=>showDrawer(''));
+ const closeNavigation=v4Btn('Fechar',()=>showDrawer(''));
+ const closeProperties=v4Btn('Fechar',()=>showDrawer(''));
  closeNavigation.className=closeProperties.className='studio-close';
- const chapterTab=button('Capítulos',()=>showSection('chapters'));
- const layerTab=button('Camadas',()=>showSection('layers'));
- const tabs=group('Navegação do editor',[chapterTab,layerTab]);
- tabs.classList.add('studio-sidebar-tabs');
-
- const layerPanel=v4Node('section','studio-layers');
- layerPanel.setAttribute('aria-label','Camadas do capítulo');
- const legacyLayers=v4Node('div','studio-legacy-layers');
- legacyLayers.append(...Object.entries(uxNames).map(([key,label])=>button(label,()=>{
-  if(uxTesting)uxSetTesting(false);
-  uxContextOpen(key);
-  syncProperties();
-  if(narrow.matches)showDrawer('properties');
- })));
- layerPanel.append($('v41Insert'),layers,legacyLayers,$('v4Toggle'));
- const projectMenu=v4Node('details','studio-project-menu');
- projectMenu.append(v4Node('summary','','Gerenciar projeto'),side.querySelector('.project-list'));
+ const projectControls=side.querySelector('.project-list');
+ const projectSettings=details('Gerenciar projeto',projectControls,uxLabel('projectName'));
+ side.prepend(closeNavigation);
+ side.append(projectSettings);
  const home=$('uxHome');
  header.insertBefore(home,$('uxProjectTitle'));
- side.replaceChildren(closeNavigation,tabs,chapterList,layerPanel,projectMenu);
- inspector.querySelector('.inspector-heading').append(closeProperties);
- inspector.querySelector('.inspector-heading .section-label').textContent='PROPRIEDADES';
+ home.textContent='Meus projetos';
+ $('uxHeaderPreview').textContent='Prévia';
+ $('uxExportOpen').textContent='Exportar';
+ $('prev').setAttribute('aria-label','Capítulo anterior');
+ $('next').setAttribute('aria-label','Próximo capítulo');
+ $('uxToolbar').hidden=true;
+ $('skinCanvasSubtitle').hidden=true;
+ pv.inert=true;
+
+ const heading=inspector.querySelector('.inspector-heading');
+ heading.querySelector('.section-label').hidden=true;
+ heading.querySelector('h2').textContent='Editar capítulo';
+ heading.append(closeProperties);
  $('uxVersion').hidden=true;
 
- const openNavigation=(name,event)=>{
-  const same=drawer==='navigation'&&section===name;
-  showSection(name);
-  showDrawer(same?'':'navigation',event.currentTarget);
- };
- const mobileChapters=button('Capítulos',e=>openNavigation('chapters',e));
- const mobileLayers=button('Camadas',e=>openNavigation('layers',e));
- const mobileEdit=button('Propriedades',e=>showDrawer(drawer==='properties'?'':'properties',e.currentTarget));
- mobileChapters.setAttribute('aria-controls',side.id);
- mobileLayers.setAttribute('aria-controls',side.id);
- mobileEdit.setAttribute('aria-controls',inspector.id);
- for(const item of [mobileChapters,mobileLayers,mobileEdit])item.setAttribute('aria-expanded','false');
- const mobileNav=group('Painéis do editor',[mobileChapters,mobileLayers,mobileEdit]);
- mobileNav.classList.add('studio-mobile-nav');
+ const archived=v4Node('div','studio-previous-scene');
+ const archivedNote=v4Node('p','subtle','Este capítulo usa uma composição anterior. Ela continua na prévia e na exportação.');
+ const useSimple=v4Btn('Usar edição simples',()=>switchScene(false));
+ const restore=v4Btn('Restaurar composição anterior',()=>switchScene(true));
+ archived.append(archivedNote,useSimple,restore);
+ const form=v4Node('div','studio-simple-form');
+ const appearance=details('Aparência do projeto',uxLabel('headingFont'),uxLabel('fontScale'),uxLabel('titleColor'),uxLabel('accent'));
+ const chapterOptions=details('Mais opções do capítulo',uxLabel('story'),$('up').parentElement,$('duplicateChapter'),$('remove'));
+ form.append(
+  uxLabel('chapterName'),uxLabel('title'),uxLabel('text'),
+  v4Node('h3','','Fundo do capítulo'),$('uxMediaBox'),
+  appearance,chapterOptions
+ );
+ const controls=v4Node('div','studio-inactive-controls');
+ controls.hidden=true;
+ for(const child of [...inspector.children])if(child!==heading)controls.append(child);
+ inspector.append(archived,form,controls);
+ function switchScene(enabled){
+  if(!current().composition||uploading||exporting)return;
+  if(v4Write(()=>{current().composition.enabled=enabled}))render();
+ }
+ function syncScene(){
+  const chapter=current();
+  const previous=!!chapter.composition;
+  const composed=previous&&chapter.composition.enabled;
+  archived.hidden=!previous;
+  archivedNote.hidden=useSimple.hidden=!composed;
+  restore.hidden=composed;
+  form.hidden=composed;
+ }
+ const refresh=v4Refresh;
+ v4Refresh=function(){refresh();syncScene()};
+
+ const chapterButton=v4Btn('Capítulos',e=>showDrawer(drawer==='navigation'?'':'navigation',e.currentTarget));
+ const editButton=v4Btn('Editar capítulo',e=>showDrawer(drawer==='properties'?'':'properties',e.currentTarget));
+ chapterButton.setAttribute('aria-controls',side.id);
+ editButton.setAttribute('aria-controls',inspector.id);
+ const mobileNav=v4Node('nav','studio-mobile-nav');
+ mobileNav.setAttribute('aria-label','Painéis do editor');
+ mobileNav.append(chapterButton,editButton);
  const backdrop=v4Node('div','studio-backdrop');
  backdrop.setAttribute('aria-hidden','true');
  backdrop.onclick=()=>showDrawer('');
@@ -1308,57 +1093,14 @@ function setupStudioWorkspace(){
  $('chapters').addEventListener('click',e=>{
   if(drawer==='navigation'&&e.target.closest('.chapter-card'))showDrawer('');
  });
-
- const desktop=button('Desktop',()=>setDevice(false));
- const mobile=button('Celular',()=>setDevice(true));
- function setDevice(phone){
-  $('previewWrap').classList.toggle('mobile',phone);
-  desktop.setAttribute('aria-pressed',String(!phone));
-  mobile.setAttribute('aria-pressed',String(phone));
-  previewDesign();
- }
- tools.replaceChildren(
-  group('Modo da prévia',[$('uxSelectTool'),$('uxTry')]),
-  group('Tamanho da prévia',[desktop,mobile]),
-  group('Zoom',[$('uxZoomOut'),$('uxZoomReset'),$('uxZoomIn')])
- );
- $('uxHeaderPreview').textContent='Prévia';
- home.textContent='Meus projetos';
- $('uxExportOpen').textContent='Exportar';
- $('prev').setAttribute('aria-label','Capítulo anterior');
- $('next').setAttribute('aria-label','Próximo capítulo');
- $('skinCanvasSubtitle').hidden=true;
- for(const id of ['v41Text','v41Shape','v41Button'])$(id).addEventListener('click',()=>{
-  if(narrow.matches&&v4Primary())showDrawer('properties');
- });
- const syncLayers=()=>{
-  legacyLayers.hidden=v4Active();
-  for(const [index,key] of Object.keys(uxNames).entries())legacyLayers.children[index].setAttribute('aria-pressed',String(uxSelected===key));
-  for(const row of layers.querySelectorAll('.v4-layer-row'))row.querySelector('.v4-pick').setAttribute('aria-pressed',String(v4Selected.has(row.dataset.id)));
-  syncProperties();
- };
- const refresh=v4Refresh;
- v4Refresh=function(){refresh();syncLayers()};
- const openContext=uxContextOpen;
- uxContextOpen=function(key){openContext(key);syncLayers()};
- const tab=setTab;
- setTab=function(name){tab(name);syncLayers()};
- layers.addEventListener('click',e=>{
-  if(narrow.matches&&e.target.closest('.v4-pick')&&!e.shiftKey)showDrawer('properties');
- });
- pv.addEventListener('dblclick',e=>{
-  if(uxTesting||v4Active())return;
-  const field=({title:$('title'),description:$('text'),kicker:$('chapterName')})[uxSelected];
-  if(!field||!e.target.closest('#headline,#description,#kicker'))return;
-  if(narrow.matches)showDrawer('properties');
-  field.focus();
-  field.select();
+ $('add').addEventListener('click',()=>{
+  if(drawer==='navigation')showDrawer('properties');
  });
  root.dataset.shell='studio';
- showSection('chapters');
- setDevice(false);
- syncLayers();
- setupStudioTextTools(canvas,tools);
+ root.dataset.simple='true';
+ document.title='Aurora Studio — Editor de experiências';
+ showDrawer('');
+ syncScene();
 }
 
 $('skinChoice').onchange=()=>{setReviewSkin(uxModern?'workbench':'');$('skinSwitch').hidden=true};
