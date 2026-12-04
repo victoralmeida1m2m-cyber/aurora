@@ -34,9 +34,6 @@ html.v4-active .ux-toolbar [data-ux-tab]{display:none}
 .v4-layer-row button{border:0;background:transparent;font-size:11px;padding:6px 5px;min-width:22px}.v4-layer-row button.v4-pick{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v4-selection-label{border-top:1px solid var(--line);padding:10px 0 0;color:var(--text);font-weight:600}
 .v4-section{border-top:1px solid var(--line);padding:8px 0;margin:9px 0}.v4-section summary{font-size:11px;font-weight:600;cursor:pointer;padding:4px 0}.v4-section-body{padding:4px 0}.v4-section-body>button{width:100%;font-size:11px;margin:6px 0}
-.v4-mask-dialog{width:min(900px,92vw);max-height:92vh}
-#v4MaskBoard{position:relative;width:100%;max-height:58vh;overflow:hidden;background:repeating-conic-gradient(#353b35 0% 25%,#1f2520 0% 50%) 0 0/24px 24px;cursor:crosshair;isolation:isolate}
-#v4MaskBoard svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .v4-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-height:65vh;overflow:auto}
 .v4-library-grid button{display:grid;gap:8px;overflow:hidden;text-align:left;font-size:11px;overflow-wrap:anywhere}
 .v4-library-grid img,.v4-video-icon{width:100%;aspect-ratio:16/9;object-fit:cover}.v4-video-icon{display:grid;place-items:center;background:var(--bg);font-weight:700}
@@ -45,4 +42,3 @@ html.v4-active .ux-toolbar [data-ux-tab]{display:none}
 .v4-editor-stage[data-snap-x]:after,.v4-editor-stage[data-snap-y]:before{content:"";position:absolute;pointer-events:none;z-index:9999;background:#c8ff5a;opacity:.8}
 .v4-editor-stage[data-snap-x]:after{top:0;bottom:0;left:var(--v4-guide-x);width:1px}
 .v4-editor-stage[data-snap-y]:before{left:0;right:0;top:var(--v4-guide-y);height:1px}
-#v4MaskBoard{margin:0 auto}
