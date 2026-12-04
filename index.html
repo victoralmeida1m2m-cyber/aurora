@@ -1000,6 +1000,8 @@ function setupStudioWorkspace(){
  layerPanel.append($('v41Insert'),layers,legacyLayers,$('v4Toggle'));
  const projectMenu=v4Node('details','studio-project-menu');
  projectMenu.append(v4Node('summary','','Gerenciar projeto'),side.querySelector('.project-list'));
+ const home=$('uxHome');
+ header.insertBefore(home,$('uxProjectTitle'));
  side.replaceChildren(closeNavigation,tabs,chapterList,layerPanel,projectMenu);
  inspector.querySelector('.inspector-heading').append(closeProperties);
  inspector.querySelector('.inspector-heading .section-label').textContent='PROPRIEDADES';
@@ -1048,8 +1050,7 @@ function setupStudioWorkspace(){
   group('Zoom',[$('uxZoomOut'),$('uxZoomReset'),$('uxZoomIn')])
  );
  $('uxHeaderPreview').textContent='Prévia';
- $('uxHome').textContent='Meus projetos';
- header.insertBefore($('uxHome'),$('uxProjectTitle'));
+ home.textContent='Meus projetos';
  $('uxExportOpen').textContent='Exportar';
  $('prev').setAttribute('aria-label','Capítulo anterior');
  $('next').setAttribute('aria-label','Próximo capítulo');
