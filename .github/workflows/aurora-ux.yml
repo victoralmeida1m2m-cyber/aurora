@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
@@ -19,5 +19,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
-      - run: npx playwright install --with-deps chromium
-      - run: node tests/ux-smoke.mjs
+      - name: Run browser regression
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export AURORA_CHROME="$(command -v google-chrome)"
+            google-chrome --version
+          else
+            npx playwright install --with-deps chromium
+          fi
+          node tests/ux-smoke.mjs
