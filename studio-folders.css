@@ -81,3 +81,8 @@ dialog.folder-gallery{width:min(1180px,95vw);max-width:95vw;max-height:94dvh;pad
 @media(max-width:1100px){.fg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fg-stage>.fg-rig{width:29%}}
 @media(max-width:760px){.fg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fg-index{padding:16px}.fg-index-tools{flex-wrap:wrap;gap:8px}.fg-stage{height:550px}.fg-stage>.fg-rig{width:65%;height:75%}.fg-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:center}.folder-gallery button.fg-print{width:100%;aspect-ratio:4/5;max-height:240px}.fg-detail-head{padding:10px;flex-wrap:wrap}.fg-detail-foot{padding:10px}.fg-header,.fg-footer{padding-inline:16px!important}.fg-cover-name{font-size:14px}.fg-instruction{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.folder-gallery *{animation:none!important;transition:none!important;transition-delay:0s!important}.fg-folder{transform:none!important}}
+
+/* Keep the folder motif, without pointer-tracking or long staggered transitions. */
+.folder-gallery .fg-rig,.folder-gallery .fg-folder,.folder-gallery .fg-folder-cover,.folder-gallery .fg-stack,.folder-gallery .fg-face,.folder-gallery .fg-clip,.folder-gallery .fg-print{transition-duration:.2s!important;transition-delay:0s!important}
+.folder-gallery .fg-card:hover .fg-stack{transform:none}
+.folder-gallery .fg-print:hover:not(:disabled){transform:translateY(-3px) rotate(0deg)!important}

@@ -42,3 +42,16 @@ html.v4-active .ux-toolbar [data-ux-tab]{display:none}
 .v4-editor-stage[data-snap-x]:after,.v4-editor-stage[data-snap-y]:before{content:"";position:absolute;pointer-events:none;z-index:9999;background:#c8ff5a;opacity:.8}
 .v4-editor-stage[data-snap-x]:after{top:0;bottom:0;left:var(--v4-guide-x);width:1px}
 .v4-editor-stage[data-snap-y]:before{left:0;right:0;top:var(--v4-guide-y);height:1px}
+
+/* Quality Update: one visible workspace, compact layer stack and contextual inspector. */
+html[data-ux=modern] #skinSwitch,html[data-ux=modern] #uxSettings{display:none!important}
+.v41-insert{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.v41-insert[hidden],.v41-layers[hidden]{display:none!important}
+.v41-layers{border-top:1px solid var(--line);margin-top:14px;padding-top:4px;min-width:0}
+.v41-layers .v4-layer-list{max-height:260px}
+html.v4-active #chapters{max-height:220px;overflow:auto}
+.v41-layers .v4-row>button{font-size:10px;white-space:normal}
+#v41MediaControls{padding:8px 0 12px}
+#v41MediaControls .v4-row>button{padding:10px;font-size:12px}
+html.v4-active #v4Toggle{display:none!important}
+html.v4-active .ux-toolbar{gap:2px}
