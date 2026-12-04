@@ -1,0 +1,60 @@
+
+/* AURORA Studio 3.0: contextual editing and explicit scopes */
+html[data-ux=modern] .top{height:64px;gap:12px}
+html[data-ux=modern] .top-actions>a.subtle,html[data-ux=modern] .top-actions>#exportPdf,html[data-ux=modern] .top-actions>#exportZip,html[data-ux=modern] .top-actions>#export{display:none}
+html[data-ux=modern] .ux-project-title{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;font-size:13px;font-weight:600;color:var(--text)}
+html[data-ux=modern] .ux-settings{position:relative}
+html[data-ux=modern] .ux-settings summary{display:grid;place-items:center;width:32px;height:32px;cursor:pointer;list-style:none;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:17px}
+html[data-ux=modern] .ux-settings summary::-webkit-details-marker{display:none}
+html[data-ux=modern] #uxSettingsPanel{position:absolute;right:0;top:40px;z-index:25;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;min-width:180px;box-shadow:0 9px 22px #0004}
+html[data-ux=modern] #uxSettingsPanel p{margin:0 0 8px;font-size:11px;color:var(--muted)}
+html[data-ux=modern] #uxSettingsPanel .skin-switch{max-width:none;margin:0}
+html[data-ux=modern] .ux-home{margin-bottom:15px;text-align:left}
+html[data-ux=modern] #wbProjectGroup>#new,html[data-ux=modern] #wbProjectGroup>#templates,html[data-ux=modern] #wbProjectGroup>#openProjectGallery,html[data-ux=modern] #wbProjectGroup>#wbDock,html[data-ux=modern] .wb-sidebar-hint,html[data-ux=modern] #wbDock{display:none!important}
+html[data-ux=modern] .compact-projects{padding-bottom:12px;margin-bottom:14px}
+html[data-ux=modern] .canvas{gap:12px}
+html[data-ux=modern] .canvas-header h1{font-size:17px}
+html[data-ux=modern] .canvas-foot>span{display:none}
+html[data-ux=modern] .canvas-foot{justify-content:center}
+html[data-ux=modern] .canvas-foot #full{display:none}
+html[data-ux=modern] .ux-toolbar{display:flex;align-items:center;align-self:center;justify-content:center;gap:3px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 7px 20px #0002;max-width:100%;flex-wrap:wrap}
+html[data-ux=modern] .ux-toolbar button{background:transparent;color:var(--text);border:1px solid transparent;padding:7px 9px;font-size:11px;border-radius:4px;white-space:nowrap}
+html[data-ux=modern] .ux-toolbar button:hover,html[data-ux=modern] .ux-toolbar button[aria-pressed=true]{background:var(--skin-active,#2e3b32);border-color:var(--skin-active-border,#78927b);color:var(--text)}
+.ux-tool-sep{width:1px;height:24px;background:var(--line);margin:0 3px}
+html[data-ux=modern] .ux-editable:not(.ux-testing) :is(#headline,#description,#kicker,#brand,#storyPreview,#actionPreview){cursor:grab;touch-action:none;user-select:none}
+html[data-ux=modern] .ux-editable:not(.ux-testing) :is(#headline,#description,#kicker,#brand,#storyPreview,#actionPreview):hover{outline:1px dashed #d5e3b7b0;outline-offset:4px}
+html[data-ux=modern] .ux-editable:not(.ux-testing) .ux-selected{outline:1px solid #cfe1a9!important;outline-offset:4px}
+html[data-ux=modern] .ux-editable.ux-media-selected{outline:1px solid #cfe1a9;outline-offset:2px}
+html[data-ux=modern] .ux-editable.ux-dragging{cursor:grabbing}
+html[data-ux=modern] .ux-selection{display:grid;gap:5px;padding:9px 0 13px;border-bottom:1px solid var(--line);margin-bottom:12px}
+html[data-ux=modern] .ux-selection button{justify-self:start;padding:4px 7px;background:transparent;font-size:10px;color:var(--muted)}
+html[data-ux=modern] .ux-selection strong{font-size:16px;font-weight:600}
+html[data-ux=modern] .ux-selection small,.ux-scope{font-size:10px;color:var(--muted);line-height:1.5}
+html[data-ux=modern] .ux-scope{border-left:2px solid var(--accent);padding:4px 8px;margin:0 0 14px}
+html[data-ux=modern] .ux-context{min-width:0}
+html[data-ux=modern] .ux-property-group{border-bottom:1px solid var(--line);padding:0 0 14px;margin:0 0 14px}
+html[data-ux=modern] .ux-group-head{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:10px}
+.ux-group-head strong{font-size:11px}.ux-group-head small{font-size:9px;color:var(--muted);text-align:right}
+html[data-ux=modern] .ux-advanced{border-top:1px solid var(--line);margin:12px 0;padding:8px 0}
+html[data-ux=modern] .ux-advanced summary{cursor:pointer;font-size:11px;font-weight:600;color:var(--text);padding:5px 0}
+html[data-ux=modern] .ux-advanced[open] summary{margin-bottom:10px}
+html[data-ux=modern] .ux-media-box{margin-bottom:18px}
+html[data-ux=modern] #uxMediaThumb{aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:5px}
+html[data-ux=modern] #uxMediaThumb img{width:100%;height:100%;object-fit:cover}
+html[data-ux=modern] #uxMediaStatus{font-size:11px;color:var(--muted);margin:10px 0}
+html[data-ux=modern] .ux-drop{display:grid;place-items:center;gap:6px;padding:14px 8px;background:var(--skin-field,var(--bg));border:1px dashed var(--skin-active-border,#657b60);border-radius:5px}
+html[data-ux=modern] .ux-drop.ux-over{background:var(--skin-active,#2e3b32)}
+html[data-ux=modern] .ux-drop button{font-size:11px;width:100%}
+html[data-ux=modern] .ux-drop small{color:var(--muted);font-size:10px}
+html[data-ux=modern] .ux-media-actions{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+html[data-ux=modern] .ux-media-actions button{font-size:10px;padding:6px 7px;flex:1}
+html[data-ux=modern] .ux-media-legacy{display:none!important}
+html[data-ux=modern] .ux-video-controls{margin-top:10px}
+html[data-ux=modern] .ux-export-dialog{width:min(500px,94vw)}
+.ux-formats{display:grid;gap:9px;border:0;padding:0;margin:12px 0 16px}
+.ux-formats legend{font-size:11px;color:var(--muted);margin-bottom:9px}
+html[data-ux=modern] .ux-formats label{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:6px;margin:0;cursor:pointer;color:var(--text);background:var(--skin-field,var(--bg))}
+html[data-ux=modern] .ux-formats label:has(input:checked){border-color:var(--skin-active-border,#819870);background:var(--skin-active,#303b31)}
+html[data-ux=modern] .ux-formats input[type=radio]{width:auto!important;flex:none;margin:0;accent-color:var(--accent)}
+.ux-formats label span{display:grid;gap:5px}.ux-formats strong{font-size:13px}.ux-formats small{font-size:11px;color:var(--muted);line-height:1.4}
+@media(max-width:1150px){html[data-ux=modern] .ux-project-title{font-size:11px}html[data-ux=modern] .ux-toolbar button{padding:6px}html[data-ux=modern] .ux-toolbar button span{font-size:10px}}
