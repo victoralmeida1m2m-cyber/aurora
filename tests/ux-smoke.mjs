@@ -11,8 +11,8 @@ try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.AURORA_CHROME?{executablePath:process.env.AURORA_CHROME}:{})});
  const ctx=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true,reducedMotion:'reduce'});
  await ctx.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
- const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
- const vis=async id=>{await p.locator(id).waitFor({state:'visible',timeout:7000});assert(await p.locator(id).isVisible(),id)};
+ const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error('PAGEERROR',e.stack)});
+ const vis=async id=>{await p.locator(id).first().waitFor({state:'visible',timeout:7000});assert(await p.locator(id).first().isVisible(),id)};
  const hidden=async id=>{await p.locator(id).waitFor({state:'hidden',timeout:7000})};
  const click=async id=>p.locator(id).click({timeout:7000});
  const data=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')));
