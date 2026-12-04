@@ -1,0 +1,41 @@
+import { chromium } from 'playwright';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
+const base='http://127.0.0.1:8765/';
+let browser;
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+const results=[];
+try{
+ for(let i=0;i<30;i++){try{if((await fetch(base)).ok)break}catch{}await pause(250)}
+ browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const ctx=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true,reducedMotion:'reduce'});
+ await ctx.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
+ const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const vis=async id=>{await p.locator(id).waitFor({state:'visible',timeout:7000});assert(await p.locator(id).isVisible(),id)};
+ const hidden=async id=>{await p.locator(id).waitFor({state:'hidden',timeout:7000})};
+ const click=async id=>p.locator(id).click({timeout:7000});
+ const data=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')));
+ const record=n=>{results.push(n);console.log('PASS',n)};
+ await p.goto(base);await vis('#projectGallery[open]');await vis('.fg-card');record('Galeria inicial');
+ await click('.fg-card');await vis('.fg-open .fg-print');await click('#fgEdit');await hidden('#projectGallery');record('Pasta abre e entra no editor');
+ await click('#uxHome');await vis('#projectGallery[open]');await click('#fgNew');await hidden('#projectGallery');await vis('#headline');
+ await click('#headline');await vis('#uxContext #title');await p.locator('#title').fill('Teste Aurora 3.0');assert.match(await p.locator('#headline').textContent(),/Teste Aurora 3.0/);
+ await p.locator('#fontScale').evaluate(el=>{el.value='120';el.dispatchEvent(new Event('input',{bubbles:true}))});
+ assert.equal((await data()).projects.at(-1).design.fontScale,120);record('Edição contextual e escopo global');
+ const r=await p.locator('#headline').boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.mouse.move(r.x+r.width/2+36,r.y+r.height/2+24,{steps:8});await p.mouse.up();
+ let d=await data();assert.notEqual(d.projects.at(-1).chapters[0].creative.offsets.title.x,0);await click('#undoEdit');d=await data();assert.equal(d.projects.at(-1).chapters[0].creative.offsets.title.x,0);await click('#redoEdit');assert.notEqual((await data()).projects.at(-1).chapters[0].creative.offsets.title.x,0);record('Arraste, desfazer e refazer');
+ await click('#actionPreview');await vis('#buttonLabel');assert.equal(await p.locator('#uxSelectionName').textContent(),'Botão de ação');
+ const br=await p.locator('#actionPreview').boundingBox();await p.mouse.move(br.x+br.width/2,br.y+br.height/2);await p.mouse.down();await p.mouse.move(br.x+br.width/2+25,br.y+br.height/2+20,{steps:7});await p.mouse.up();assert.equal((await data()).projects.at(-1).chapters[0].buttonLayout.action.desktop.mode,'free');record('Seleção e arraste de botão');
+ await click('#add');await click('#prev');await click('#uxTry');await click('#actionPreview');assert.match(await p.locator('#skinCanvasSubtitle').textContent(),/Capítulo 2 de 2/);await click('#uxSelectTool');record('Modo testar separado da edição');
+ await click('[data-tab=media]');await vis('#uxMediaBox');const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kv0cAAAAASUVORK5CYII=','base64');
+ await p.locator('#uxFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});await p.waitForFunction(()=>document.querySelector('#uxMediaStatus').textContent.includes('Imagem de fundo ativa'));
+ await vis('#uxMediaThumb img');await click('#uxLinkMedia');await vis('#uxMediaURL');await p.locator('#uxMediaURL').fill('https://example.com/teste.jpg');await click('#uxApplyMediaURL');assert.equal((await data()).projects.at(-1).chapters[1].image,'https://example.com/teste.jpg');await click('#undoEdit');record('Upload unificado, URL e desfazer');
+ await click('#uxExportOpen');await vis('#uxExportDialog[open]');await p.locator('input[name=uxFormat][value=html]').check();assert.match(await p.locator('#uxExportGo').textContent(),/HTML/);let download=p.waitForEvent('download');await click('#uxExportGo');assert.match((await download).suggestedFilename(),/\.html$/i);record('Exportação HTML pelo menu');
+ await click('#uxExportOpen');await p.locator('input[name=uxFormat][value=zip]').check();download=p.waitForEvent('download');await click('#uxExportGo');assert.match((await download).suggestedFilename(),/\.zip$/i);record('Exportação ZIP pelo menu');
+ await click('#uxExportOpen');await p.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await vis('#pdfDialog[open]');const popup=p.waitForEvent('popup');await click('#generatePdf');const pdf=await popup;await pdf.locator('.pdf-toolbar button:not([disabled])').waitFor({timeout:25000});assert.equal(await pdf.locator('.scene').count(),2);const pdfBytes=await pdf.pdf({printBackground:true,preferCSSPageSize:true});assert.equal(pdfBytes.subarray(0,4).toString(),'%PDF');await pdf.close();record('PDF real: duas cenas, arquivo gerado no Chromium');
+ await p.reload();await vis('#projectGallery[open]');assert.equal((await data()).projects.at(-1).chapters.length,2);record('Persistência após recarregar');
+ await p.goto(base+'?ux=classic');await vis('#export');assert.equal(await p.locator('#uxToolbar').isVisible(),false);record('Modo clássico preservado');
+ assert.deepEqual(errors,[]);record('Sem erros JavaScript não tratados');
+ console.log('RESULTADO',JSON.stringify(results));
+}finally{await browser?.close();server.kill()}
