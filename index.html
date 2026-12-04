@@ -104,6 +104,25 @@
 .top .studio-brand{flex:0 0 auto;gap:11px;align-items:center;min-width:0}.studio-mark{width:44px;height:44px;display:inline-flex;justify-content:center;align-items:center;flex:none;background:#f7f4eb;border:1px solid #e2dfd3;border-radius:10px;overflow:hidden;vertical-align:middle}.studio-mark img{display:block;width:100%;height:100%;object-fit:contain}.studio-wordmark{font-size:16px;letter-spacing:.145em;font-weight:650;line-height:1.18;color:#f0f1eb;white-space:nowrap}.studio-wordmark small{margin-top:5px;font-size:8px;letter-spacing:.13em;color:var(--muted);font-weight:500}.studio-mark-large{width:76px;height:76px;border-radius:18px;margin-bottom:12px}.desktop-notice .studio-mark{align-self:center}@media(max-width:1050px){.top .studio-brand{gap:8px}.studio-mark{width:39px;height:39px}.studio-wordmark{font-size:14px}.studio-wordmark small{font-size:7px;letter-spacing:.10em}.studio-mark-large{width:76px;height:76px}}
 </style><link rel="stylesheet" href="studio-skins.css"><link rel="stylesheet" href="studio-folders.css"><link rel="stylesheet" href="studio-ux.css"><link rel="stylesheet" href="studio-composer.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><style>
 /* Studio workspace */
+html[data-shell=studio] .studio-text-tools {
+ order:-1; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+ padding:8px; border:1px solid var(--line); border-radius:9px; background:var(--panel);
+}
+html[data-shell=studio] .studio-text-formatting { display:flex; gap:8px; align-items:center; flex:1; flex-wrap:wrap; }
+html[data-shell=studio] .studio-text-formatting label { display:flex; gap:6px; align-items:center; margin:0; }
+html[data-shell=studio] .studio-text-formatting label:first-child { flex:1; min-width:min(100%,174px); }
+html[data-shell=studio] .studio-text-formatting :is(select,input) { margin:0; padding:6px; min-height:36px; }
+html[data-shell=studio] .studio-text-formatting input { width:75px; }
+html[data-shell=studio] .preview>.studio-inline-text {
+ position:absolute; z-index:50; margin:0; min-height:0; resize:none; overflow:auto;
+ border:1px solid var(--accent); outline-offset:1px; border-radius:3px; padding:2px 4px;
+ line-height:1.1; touch-action:auto; user-select:text; box-shadow:0 4px 14px #0008;
+}
+@media(max-width:560px) {
+ html[data-shell=studio] .studio-text-tools>button { min-height:40px; }
+ html[data-shell=studio] .studio-text-formatting { flex-basis:100%; }
+}
+
 html[data-shell=studio] { --bg:#151915; --panel:#1b211c; --line:#353d35; --text:#f4f4e9; --muted:#b3bdb0; --accent:#d9efa9; }
 html[data-shell=studio] [hidden] { display:none!important; }
 html[data-shell=studio] .top { height:auto; min-height:64px; padding:10px 20px; gap:12px; flex-wrap:wrap; position:relative; z-index:5; background:#1b211c; }
@@ -942,6 +961,154 @@ function v4Setup(){for(const p of projects)for(const c of p.chapters)if(c.compos
  const prevRender=render;render=function(){prevRender();v4Refresh()};const prevPreview=previewDesign;previewDesign=function(){prevPreview();if(!v4Drag)v4RenderStage()};const prevTest=uxSetTesting;uxSetTesting=function(on){prevTest(on);v4Refresh()};const prevRemap=remapChapterTargets;remapChapterTargets=function(before,after){prevRemap(before,after);for(const c of after)for(const l of c.composition?.layers||[])if(l.type==='button'&&l.destination==='chapter'){const n=after.indexOf(before[l.target]);if(n<0){l.destination='next';l.target=0}else l.target=n}};if(uxModern){$('uxVersion').textContent='Studio 4.1';$('new').onclick=()=>{if(exporting||uploading)return;projects.push(blankDesign());active=projects.length-1;selected=0;ensure(project());current().composition=v4Seed();render();notice('Novo design criado em camadas.')};$('add').onclick=()=>{if(exporting||uploading)return;project().chapters.push(chapter('Novo capítulo','Um novo horizonte','Escreva sua descrição.'));selected=project().chapters.length-1;ensure(project());current().composition=v4Seed();render();notice('Capítulo adicionado em camadas.')}}document.title='AURORA Studio 4.1 — Compositor editorial'
 }
 
+function setupStudioTextTools(canvas,tools){
+ const referenceWidth=1280;
+ const minimumSize=Math.ceil(referenceWidth*.008);
+ const maximumSize=referenceWidth*.30;
+ const bar=v4Node('div','studio-text-tools');
+ bar.setAttribute('role','group');
+ bar.setAttribute('aria-label','Ferramentas de texto');
+ const add=v4Btn('+ Texto',addText);
+ const type=v4Btn('Digitar texto',()=>startTyping(v4Primary()));
+ const formatting=v4Node('div','studio-text-formatting');
+ const font=v4Field(formatting,'Fonte','font','Arial','select',{
+  groups:v4FontGroups,change:value=>changeFormat('font',value)
+ });
+ const size=v4Field(formatting,'Tamanho (px)','quickSize',77,'number',{
+  min:minimumSize,max:maximumSize,step:1,change:value=>{
+   if(Number.isFinite(value)&&value>0)
+    changeFormat('size',100*clamp(value,minimumSize,maximumSize,77)/referenceWidth);
+   sync();
+  }
+ });
+ size.title='Tamanho em uma arte de referência com 1280 px de largura';
+ const done=v4Btn('Concluir',()=>finishTyping(true,true));
+ const cancel=v4Btn('Cancelar',()=>finishTyping(false,true));
+ for(const action of [done,cancel])action.addEventListener('pointerdown',event=>event.preventDefault());
+ bar.append(add,type,formatting,done,cancel);
+ tools.after(bar);
+
+ let session=null,lastPress=null;
+ function editable(layer){return layer&&['text','button'].includes(layer.type)&&!layer.locked}
+ function sync(){
+  const layer=v4Active()?v4Primary():null;
+  const available=v4Items().length===1&&editable(layer);
+  bar.hidden=uxTesting;
+  type.hidden=!available||!!session;
+  formatting.hidden=!available;
+  done.hidden=cancel.hidden=!session;
+  if(available){
+   font.value=layer.font;
+   if(document.activeElement!==size)size.value=Math.round(referenceWidth*layer.size/100);
+  }
+ }
+ function addText(){
+  if(!v4Active())v4ToggleMode();
+  if(!v4Active())return;
+  finishTyping(true);
+  const previous=v4Primary()?.id;
+  v4Add('text');
+  const layer=v4Primary();
+  if(layer?.id!==previous)startTyping(layer);
+ }
+ function changeFormat(key,value){
+  const layer=v4Primary();
+  if(!editable(layer)||v4Items().length!==1||layer[key]===value)return;
+  v4Change(key,value);
+ }
+ function finishTyping(commit,restoreFocus=false){
+  const edit=session;
+  if(!edit)return;
+  session=null;
+  const value=edit.field.value.slice(0,2000);
+  edit.field.remove();
+  const layer=edit.chapter===current()&&v4Doc()?.layers.find(item=>item.id===edit.layerId);
+  if(commit&&editable(layer)&&layer.text!==value)v4Write(()=>{layer.text=value});
+  else v4RenderStage();
+  sync();
+  if(restoreFocus)type.focus();
+ }
+ function startTyping(layer){
+  if(uxTesting||!editable(layer)||v4Items().length!==1)return;
+  if(session?.layerId===layer.id){session.field.focus();return}
+  finishTyping(true);
+  const field=v4Node('textarea','studio-inline-text');
+  field.setAttribute('aria-label',layer.type==='button'?'Digite o texto do botão':'Digite na arte');
+  field.maxLength=2000;
+  field.value=layer.text;
+  field.placeholder='Digite seu texto';
+  session={field,chapter:current(),layerId:layer.id};
+  field.addEventListener('keydown',e=>{
+   if(e.key==='Escape'||e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+    e.preventDefault();
+    e.stopPropagation();
+    finishTyping(e.key!=='Escape',true);
+   }
+  });
+  field.addEventListener('blur',e=>{
+   if(bar.contains(e.relatedTarget))return;
+   finishTyping(true);
+  });
+  pv.append(field);
+  positionEditor();
+  sync();
+  field.focus({preventScroll:true});
+  field.select();
+ }
+ function positionEditor(){
+  if(!session)return;
+  const {field,chapter,layerId}=session;
+  const layer=chapter===current()&&v4Active()&&v4Doc().layers.find(item=>item.id===layerId);
+  if(!editable(layer)){finishTyping(false);return}
+  const stageLayer=[...v4Stage.children].find(el=>el.dataset.layerId===layerId);
+  if(stageLayer)stageLayer.style.visibility='hidden';
+  Object.assign(field.style,{
+   left:clamp(layer.x,0,90,0)+'%',
+   top:clamp(layer.y,0,82,0)+'%',
+   width:Math.min(100-clamp(layer.x,0,90,0),Math.max(30,layer.w))+'%',
+   height:Math.min(100-clamp(layer.y,0,82,0),Math.max(20,layer.h))+'%',
+   fontFamily:fontStack(layer.font,'sans-serif'),
+   fontSize:Math.max(16,pv.clientWidth*layer.size/100)+'px',
+   fontWeight:String(layer.weight),
+   fontStyle:layer.italic?'italic':'normal',
+   textAlign:layer.align,
+   color:layer.color,
+   background:layer.type==='button'?layer.fill:'var(--panel)'
+  });
+ }
+ const stageRender=v4RenderStage;
+ v4RenderStage=function(){stageRender();positionEditor()};
+ const refresh=v4Refresh;
+ v4Refresh=function(){refresh();sync()};
+ $('v41Text').onclick=addText;
+ new ResizeObserver(positionEditor).observe(pv);
+ v4Stage.addEventListener('pointerdown',e=>{
+  if(!v4Active()||uxTesting||e.button!==0)return;
+  const id=e.target.closest('.v4-layer')?.dataset.layerId;
+  const layer=v4Doc().layers.find(item=>item.id===id);
+  const repeated=lastPress&&lastPress.id===id&&e.timeStamp-lastPress.time<400
+    &&Math.hypot(e.clientX-lastPress.x,e.clientY-lastPress.y)<8;
+  lastPress={id,time:e.timeStamp,x:e.clientX,y:e.clientY};
+  if(!session&&(!repeated||e.target.closest('[data-handle]')||!editable(layer)))return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  finishTyping(true);
+  if(layer){
+   v4Pick(id);
+   if(repeated&&editable(layer))startTyping(layer);
+  }
+ },true);
+ canvas.addEventListener('focusin',event=>{
+  if(session&&event.target!==session.field&&!bar.contains(event.target))finishTyping(true);
+ });
+ const previousTesting=uxSetTesting;
+ uxSetTesting=function(on){if(on)finishTyping(true);previousTesting(on);sync()};
+ bar.addEventListener('focusout',e=>{
+  if(session&&e.relatedTarget!==session.field&&!bar.contains(e.relatedTarget))finishTyping(true);
+ });
+ sync();
+}
+
 function setupStudioWorkspace(){
  const root=document.documentElement;
  const side=document.querySelector('.workspace > .side');
@@ -1087,10 +1254,9 @@ function setupStudioWorkspace(){
   if(narrow.matches&&e.target.closest('.v4-pick')&&!e.shiftKey)showDrawer('properties');
  });
  pv.addEventListener('dblclick',e=>{
-  if(uxTesting)return;
-  const field=v4Active()?inspector.querySelector('[data-v4-field=text]:not(:disabled)'):
-    ({title:$('title'),description:$('text'),kicker:$('chapterName')})[uxSelected];
-  if(!field||!e.target.closest(v4Active()?'.v4-layer':'#headline,#description,#kicker'))return;
+  if(uxTesting||v4Active())return;
+  const field=({title:$('title'),description:$('text'),kicker:$('chapterName')})[uxSelected];
+  if(!field||!e.target.closest('#headline,#description,#kicker'))return;
   if(narrow.matches)showDrawer('properties');
   field.focus();
   field.select();
@@ -1099,6 +1265,7 @@ function setupStudioWorkspace(){
  showSection('chapters');
  setDevice(false);
  syncLayers();
+ setupStudioTextTools(canvas,tools);
 }
 
 $('skinChoice').onchange=()=>{setReviewSkin(uxModern?'workbench':'');$('skinSwitch').hidden=true};
