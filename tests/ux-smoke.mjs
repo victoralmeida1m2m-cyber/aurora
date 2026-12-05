@@ -36,6 +36,7 @@ try {
   assert.equal(await page.locator('.inspector .v4-handle:visible,.v41-layers:visible').count(),0);
  };
  const allTabs=async compat=>{for(const name of categories)await tab(name,compat);await tab('content',compat)};
+ const showProjects=async()=>{if(!(await page.locator('#studioChapterPanel').isVisible()))await click('#studioRailProjects');await visible('#studioChapterPanel');await hidden('#studioEditPanel')};
  const download=async(format)=>{
   await click('#uxExportOpen');await visible('#uxExportDialog[open]');
   await page.locator('input[name=uxFormat][value='+format+']').check();
@@ -56,6 +57,15 @@ try {
  };
  await page.goto(base);await visible('#projectGallery[open]');await visible('.fg-card');
  await click('#fgNew');await allTabs(false);
+ await visible('#studioToolRail');
+ assert.equal(await page.locator('#studioToolRail .studio-rail-button svg').count(),8);
+ const rail=await page.locator('#studioToolRail').boundingBox(),inspector=await page.locator('#studioEditPanel').boundingBox(),canvas=await page.locator('.canvas').boundingBox();
+ assert(rail.x+rail.width<=inspector.x+2&&inspector.x+inspector.width<=canvas.x+2);
+ assert(rail.height>rail.width*4);
+ await click('#studioRailModels');await visible('#templateDialog[open]');await click('#closeTemplates');
+ await click('.studio-close-panel');await hidden('#studioEditPanel');await visible('#studioToolRail');await tab('content');
+ assert.equal(await page.locator('.studio-edit-actions:visible').count(),0);
+ console.log('PASS barra vertical, modelos, painel contextual e fechamento');
  const newProject=await active();assert(!newProject.chapters[0].composition?.enabled);
  await page.locator('#editor-text').fill('Teste Aurora 4.3');
  await page.locator('#editor-font').selectOption('Georgia');
@@ -75,7 +85,7 @@ try {
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==','base64');
  await page.locator('#imageFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].image.startsWith('data:image/'),null,{timeout:10000});
- await click('#add');assert(!(await active()).chapters[1].composition?.enabled);await allTabs(false);
+ await showProjects();await click('#add');assert(!(await active()).chapters[1].composition?.enabled);await allTabs(false);
  await page.reload();await visible('#projectGallery[open]');await click('#fgClose');
  assert.equal((await active()).chapters[0].title,'Teste Aurora 4.3');
  await exportCheck('Teste Aurora 4.3');assert.match((await download('zip')).suggestedFilename(),/\.zip$/i);
@@ -113,16 +123,18 @@ try {
  await tab('media',true);await tab('layout',true);await tab('motion',true);
  await exportCheck('Texto QA atualizado',true);
  assert.match((await download('zip')).suggestedFilename(),/\.zip$/i);
- await click('#add');assert(!(await active()).chapters[1].composition?.enabled);await allTabs(false);
- await click('#chapters .chapter-card:first-child');await allTabs(true);
+ await showProjects();await click('#add');assert(!(await active()).chapters[1].composition?.enabled);await allTabs(false);
+ await showProjects();await click('#chapters .chapter-card:first-child');await allTabs(true);
  assert.deepEqual((await active()).chapters[0].composition.layers[0],before.layers[0]);
  console.log('PASS projeto antigo, seis categorias, conteúdo editável, geometria original e capítulos mistos');
  const oldIndex=(await data()).active;
- for(const i of [0,oldIndex,1,oldIndex]){await page.locator('#projects').selectOption(String(i));await allTabs(i===oldIndex)}
+ for(const i of [0,oldIndex,1,oldIndex]){await showProjects();await page.locator('#projects').selectOption(String(i));await allTabs(i===oldIndex)}
  console.log('PASS troca de projetos no mesmo navegador, sem painel alternativo');
  await page.goto(base+'?editor=1&ux=classic');await allTabs(true);
- await page.setViewportSize({width:390,height:844});await visible('.studio-panel-toggle');
- await click('.studio-panel-toggle');await visible('.inspector-tabs');
+ await page.setViewportSize({width:390,height:844});await visible('#studioToolRail');
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ assert.equal(await page.locator('#studioToolRail').evaluate(e=>getComputedStyle(e).flexDirection),'row');
+ await tab('content',true);await tab('media',true);await showProjects();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await tab('content',true);
  console.log('PASS navegação mobile e ausência de modo clássico');
