@@ -822,7 +822,7 @@ function uxContextOpen(k){if(!uxModern||uxTesting||!uxNames[k])return;
 }
 function uxFinishDrag(e,cancel=false){const d=uxDrag;if(!d||d.pointer!==e.pointerId)return;uxDrag=null;pv.classList.remove('snap-x','snap-y','ux-dragging');try{if(pv.hasPointerCapture(e.pointerId))pv.releasePointerCapture(e.pointerId)}catch(_){}
  if(!d.changed)return;if(cancel){if(d.k==='story'||d.k==='action')Object.assign(d.chapter.buttonLayout[d.k].desktop,d.old);else creative(d.chapter).offsets[d.k]={...d.old};previewDesign();refreshButtons();refreshCreative();return}save();notice('Posição salva neste capítulo.')}
-function uxSetTesting(on){uxTesting=!!on;pv.classList.toggle('ux-testing',uxTesting);$('uxTry').setAttribute('aria-pressed',String(uxTesting));$('uxSelectTool').setAttribute('aria-pressed',String(!uxTesting));$('uxPreviewNote').textContent=uxTesting?'Teste os botões · volte a Editar para selecionar':'Clique para editar · arraste para mover';if(on){uxRestore();uxSelected='';$('uxSelection').hidden=true;uxOldTab('content')}uxHighlight()}
+function uxSetTesting(on){uxTesting=!!on;pv.classList.toggle('ux-testing',uxTesting);$('uxTry').setAttribute('aria-pressed',String(uxTesting));$('uxSelectTool').setAttribute('aria-pressed',String(!uxTesting));$('uxPreviewNote').textContent=uxTesting?'Teste os botões · volte a Editar para selecionar':'Clique na arte para abrir a ferramenta correspondente';if(on){uxRestore();uxSelected='';$('uxSelection').hidden=true;uxOldTab('content')}uxHighlight()}
 function uxPointerTarget(e){const el=e.target.closest('#headline,#description,#kicker,#brand,#storyPreview,#actionPreview');if(!el)return {k:'media',el:pv};const k=Object.entries({...elementIds,story:'storyPreview',action:'actionPreview'}).find(([,id])=>id===el.id)?.[0];return {k,el}}
 function uxApplyPointer(e){const d=uxDrag;if(!d||d.pointer!==e.pointerId)return;const r=pv.getBoundingClientRect(),dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.changed&&Math.hypot(dx,dy)<4)return;d.changed=true;pv.classList.add('ux-dragging');const sx=Math.abs(d.cx+dx-r.left-r.width/2)<7,sy=Math.abs(d.cy+dy-r.top-r.height/2)<7;const ax=sx?r.left+r.width/2-d.cx:dx,ay=sy?r.top+r.height/2-d.cy:dy;pv.classList.toggle('snap-x',sx);pv.classList.toggle('snap-y',sy);
  if(d.k==='story'||d.k==='action'){const pos=d.chapter.buttonLayout[d.k].desktop;Object.assign(pos,{mode:'free',x:clamp((d.cx+ax-r.left)/r.width*100,0,100,50),y:clamp((d.cy+ay-r.top)/r.height*100,0,100,75)});placeButton(d.el,pos,pv,$('previewActions'));refreshPosition()}else{const off=creative(d.chapter).offsets[d.k];off.x=clamp(d.old.x+ax/r.width*100,-50,50,0);off.y=clamp(d.old.y+ay/r.height*100,-50,50,0);positionCreative(d.el,off);refreshCreative()}
@@ -862,7 +862,7 @@ function uxSetup(){
  $('uxExportOpen').onclick=()=>{if(uploading||exporting)return;$('uxExportName').textContent=(project().name||'Sem título')+' · '+project().chapters.length+' capítulo(s)';$('uxExportDialog').showModal()};$('uxExportClose').onclick=()=>$('uxExportDialog').close();const formatTarget={pdf:'exportPdf',html:'export',zip:'exportZip'},formatText={pdf:'Preparar PDF',html:'Exportar HTML',zip:'Exportar ZIP'};document.querySelectorAll('input[name=uxFormat]').forEach(r=>r.onchange=()=>{$('uxExportGo').textContent=formatText[r.value]});$('uxExportGo').onclick=()=>{const v=document.querySelector('input[name=uxFormat]:checked')?.value;if(!formatTarget[v])return;$('uxExportDialog').close();$(formatTarget[v]).click()};
  $('fgTemplates').onclick=()=>{fgDialog.close();$('templates').click()};
  pv.classList.add('ux-editable');for(const id of Object.values(elementIds)){$(id).tabIndex=0;$(id).setAttribute('aria-label','Selecionar '+uxNames[Object.keys(elementIds).find(k=>elementIds[k]===id)]);$(id).draggable=false}
- pv.addEventListener('pointerdown',e=>{if(current().composition?.enabled||uxTesting||e.button!==0||exporting||uploading)return;const {k,el}=uxPointerTarget(e);if(!k)return;e.preventDefault();e.stopImmediatePropagation();if(document.activeElement?.matches('.inspector input,.inspector textarea,.inspector select'))document.activeElement.blur();uxContextOpen(k);if(k==='media')return;const r=el.getBoundingClientRect(),c=current();const old=k==='story'||k==='action'?{...layoutValues(c,k).desktop}:{...creative(c).offsets[k]};uxDrag={pointer:e.pointerId,k,el,chapter:c,old,x:e.clientX,y:e.clientY,cx:r.left+r.width/2,cy:r.top+r.height/2,changed:false};try{pv.setPointerCapture(e.pointerId)}catch(_){}},true);
+ pv.addEventListener('pointerdown',e=>{if(current().composition?.enabled||uxTesting||e.button!==0||exporting||uploading)return;const {k}=uxPointerTarget(e);if(!k)return;e.preventDefault();e.stopImmediatePropagation();uxContextOpen(k)},true);
  pv.addEventListener('pointermove',uxApplyPointer,true);pv.addEventListener('pointerup',e=>uxFinishDrag(e),true);pv.addEventListener('pointercancel',e=>uxFinishDrag(e,true),true);pv.addEventListener('lostpointercapture',e=>uxFinishDrag(e),true);
  pv.addEventListener('click',e=>{if(current().composition?.enabled||uxTesting)return;e.preventDefault();e.stopImmediatePropagation();if(e.detail===0){const {k}=uxPointerTarget(e);uxContextOpen(k)}},true);
  pv.addEventListener('keydown',e=>{if(current().composition?.enabled||uxTesting)return;if(e.key==='Enter'||e.key===' '){const {k}=uxPointerTarget(e);e.preventDefault();e.stopImmediatePropagation();uxContextOpen(k)}});
@@ -872,7 +872,7 @@ function uxSetup(){
 function uxUpdateHeader(){$('uxProjectTitle').textContent=project().name||'Sem título';$('skinCanvasTitle').textContent=fgPad(selected+1)+' / '+current().name;$('skinCanvasSubtitle').textContent='Capítulo '+(selected+1)+' de '+project().chapters.length;$('prev').disabled=selected===0;$('next').disabled=selected===project().chapters.length-1;$('up').disabled=selected===0;$('down').disabled=selected===project().chapters.length-1;$('remove').disabled=project().chapters.length<=1}
 const uxPrevRefreshButtons=refreshButtons;refreshButtons=function(){uxPrevRefreshButtons();if(uxModern&&(uxSelected==='story'||uxSelected==='action')){uxSelected=editingButton;$('uxSelectionName').textContent=uxNames[editingButton];uxHighlight()}};
 const uxPreviousSave=save;save=function(){uxPreviousSave();if(uxModern){uxUpdateHeader();uxSyncMedia()}};
-let uxLastChapter=null;const uxPreviousRender=render;render=function(){if(uxModern&&uxDrag){uxDrag=null;pv.classList.remove('snap-x','snap-y','ux-dragging')}if(uxModern&&uxLastChapter!==current()){uxLastChapter=current();uxLinksOpen=false;if(uxSelected)setTab('content')}uxPreviousRender();if(uxModern){$('uxProjectTitle').textContent=project().name||'Sem título';$('skinCanvasTitle').textContent=fgPad(selected+1)+' / '+current().name;$('skinCanvasSubtitle').textContent='Capítulo '+(selected+1)+' de '+project().chapters.length;$('uxPreviewNote').textContent=uxTesting?'Modo de teste · clique nos botões':'Clique para editar · arraste para mover';uxSyncMedia();uxHighlight()}};
+let uxLastChapter=null;const uxPreviousRender=render;render=function(){if(uxModern&&uxDrag){uxDrag=null;pv.classList.remove('snap-x','snap-y','ux-dragging')}if(uxModern&&uxLastChapter!==current()){uxLastChapter=current();uxLinksOpen=false;if(uxSelected)setTab('content')}uxPreviousRender();if(uxModern){$('uxProjectTitle').textContent=project().name||'Sem título';$('skinCanvasTitle').textContent=fgPad(selected+1)+' / '+current().name;$('skinCanvasSubtitle').textContent='Capítulo '+(selected+1)+' de '+project().chapters.length;$('uxPreviewNote').textContent=uxTesting?'Modo de teste · clique nos botões':'Clique na arte para abrir a ferramenta correspondente';uxSyncMedia();uxHighlight()}};
 
 
 /* Shared composition model and output renderer */
@@ -1327,15 +1327,19 @@ function studioEditingFlow(){
   else studioTextDraft?.place();
  };
  pv.addEventListener('dblclick',event=>{
-  if(uxTesting||v4Drag||uxDrag)return;
+  if(uxTesting||uploading||exporting)return;
   if(v4Active()){
-   const node=event.target.closest('.v4-layer');
-   const layer=v4Doc().layers.find(item=>item.id===node?.dataset.layerId);
-   if(layer&&['text','button'].includes(layer.type))studioOpenText(layer);
+   const node=event.target.closest('.v4-layer'),layer=v4Doc().layers.find(item=>item.id===node?.dataset.layerId);
+   if(!layer||!['text','button'].includes(layer.type))return;
+   const tab=layer.type==='text'?'content':'buttons';editorTarget[tab]=layer.id;setTab(tab);
   }else{
-   const node=event.target.closest('#headline,#description,#kicker');
-   if(node)studioOpenText({headline:'title',description:'text',kicker:'name'}[node.id]);
+   const node=event.target.closest('#headline,#description,#storyPreview,#actionPreview');
+   if(!node)return;
+   if(['headline','description'].includes(node.id)){editorTarget.content=node.id==='headline'?'title':'text';setTab('content')}
+   else{editorTarget.buttons=node.id==='storyPreview'?'story':'action';setTab('buttons')}
   }
+  studioRevealEdit();
+  $('editor-text')?.focus();$('editor-buttonText')?.focus();
  });
 
  const dialog=v4Node('dialog','dialog studio-preview-dialog');
@@ -1537,7 +1541,7 @@ function editorChoose(parent,tab,label){
 }
 function editorText(panel){
  const box=editorSection(panel,'Texto do capítulo','Edite o conteúdo e sua aparência neste capítulo.');
- const item=editorChoose(box,'content','Texto para editar');if(!item)return;
+ const item=editorChoose(box,'content','Texto para editar');if(!item){if(v4Active())box.append(v4Btn('+ Adicionar texto',()=>{v4Add('text');editorTarget.content=v4Primary()?.id;v4Refresh()}));return}
  const c=current(),p=project(),l=item.layer,k=item.id,isBody=k!=='title',d={...ensure(p).design,...editorOverrides(c.designOverrides)},prefix=isBody?'body':'heading';
  const keys={font:prefix+'Font',weight:prefix+'Weight',size:isBody?'bodySize':'fontScale',color:isBody?'textColor':'titleColor'};
  const val=l?l.text:c[k];
@@ -1561,7 +1565,7 @@ function editorText(panel){
 const editorButtonModels=[['solid','Sólido'],['outline','Contorno'],['pill','Cápsula'],['rounded','Editorial'],['glass','Noturno'],['quiet','Contraste']];
 function editorButtons(panel){
  const box=editorSection(panel,'Botões do capítulo','Texto, estilo e destino dos botões.');
- const item=editorChoose(box,'buttons','Botão para editar');if(!item)return;
+ const item=editorChoose(box,'buttons','Botão para editar');if(!item){if(v4Active())box.append(v4Btn('+ Adicionar botão',()=>{v4Add('button');editorTarget.buttons=v4Primary()?.id;v4Refresh()}));return}
  const l=item.layer,k=item.id,c=current(),p=project(),b=l?null:btnValues(p,k,c),layout=l?null:layoutValues(c,k);
  const updateLayout=patch=>editorWrite(()=>Object.assign(c.buttonLayout[k],patch),true);
  editorField(box,'Texto do botão','buttonText',l?l.text:labelFor(p,c,k,selected),'text',{maxLength:l?200:48,disabled:l?.locked,change:v=>l?editorLayer(l,{text:v}):updateLayout({label:v})});
