@@ -1725,8 +1725,8 @@ function setupStudioPanelControls(){
   requestAnimationFrame(previewDesign);
  };
  setTab=function(name){previousTab(name);studioOpenToolPanel('edit')};
- // A single click chooses the tool, a repeat click collapses its panel.
- for(const b of nav.querySelectorAll('[data-tab]'))b.onclick=()=>{if(root.dataset.toolPanel==='edit'&&b.dataset.tab===unifiedCategory)studioOpenToolPanel('none');else setTab(b.dataset.tab)};
+ // Always open the selected tool; only the explicit close controls collapse it.
+ for(const b of nav.querySelectorAll('[data-tab]'))b.onclick=()=>setTab(b.dataset.tab);
  const refresh=v4Refresh;v4Refresh=function(){refresh();heading.textContent=studioToolNames[unifiedCategory]||'Edição';for(const b of nav.querySelectorAll('[data-tab]')){const active=root.dataset.toolPanel==='edit'&&b.dataset.tab===unifiedCategory;b.classList.toggle('is-active',active);b.setAttribute('aria-selected',String(active))}};
  studioOpenToolPanel('edit');
  // On mobile the same tools form a horizontally scrollable rail; no second UI.
