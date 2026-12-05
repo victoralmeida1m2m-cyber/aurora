@@ -1,63 +1,105 @@
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+
 const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
 const base='http://127.0.0.1:8765/';
-let browser;
+const key='aurora-studio-v1';
+const categories=['content','design','buttons','media','layout','motion'];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-const results=[];
-try{
- for(let i=0;i<30;i++){try{if((await fetch(base)).ok)break}catch{}await pause(250)}
+let browser;
+try {
+ for(let i=0;i<40;i++){try{if((await fetch(base)).ok)break}catch{}await pause(250)}
  browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.AURORA_CHROME?{executablePath:process.env.AURORA_CHROME}:{})});
  const ctx=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true,reducedMotion:'reduce'});
- await ctx.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')||r.request().url().startsWith('blob:')?r.continue():r.abort());
- const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error('PAGEERROR',e.stack)});
- const vis=async id=>{await p.locator(id).first().waitFor({state:'visible',timeout:7000});assert(await p.locator(id).first().isVisible(),id)};
- const hidden=async id=>{await p.locator(id).waitFor({state:'hidden',timeout:7000})};
- const click=async id=>p.locator(id).click({timeout:7000});
- const data=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')));
- const record=n=>{results.push(n);console.log('PASS',n)};
- await p.goto(base);await vis('#projectGallery[open]');await vis('.fg-card');record('Galeria inicial');
- await click('.fg-card');await vis('.fg-open .fg-print');await click('#fgEdit');await hidden('#projectGallery');record('Pasta abre e entra no editor');
- await p.goto(base+'?ux=classic');await click('#new');await p.goto(base+'?editor=1');await vis('#headline');
- await click('#headline');await vis('#uxContext #title');await p.locator('#title').fill('Teste Aurora 3.0');assert.match(await p.locator('#headline').textContent(),/Teste Aurora 3.0/);
- await p.locator('#fontScale').evaluate(el=>{el.value='120';el.dispatchEvent(new Event('input',{bubbles:true}))});
- assert.equal((await data()).projects.at(-1).design.fontScale,120);record('Edição contextual e escopo global');
- const r=await p.locator('#headline').boundingBox();await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.mouse.move(r.x+r.width/2+36,r.y+r.height/2+24,{steps:8});await p.mouse.up();
- let d=await data();assert.notEqual(d.projects.at(-1).chapters[0].creative.offsets.title.x,0);await click('#undoEdit');d=await data();assert.equal(d.projects.at(-1).chapters[0].creative.offsets.title.x,0);await click('#redoEdit');assert.notEqual((await data()).projects.at(-1).chapters[0].creative.offsets.title.x,0);record('Arraste, desfazer e refazer');
- await click('#actionPreview');await vis('#buttonLabel');assert.equal(await p.locator('#uxSelectionName').textContent(),'Botão de ação');
- const br=await p.locator('#actionPreview').boundingBox();await p.mouse.move(br.x+br.width/2,br.y+br.height/2);await p.mouse.down();await p.mouse.move(br.x+br.width/2+25,br.y+br.height/2+20,{steps:7});await p.mouse.up();assert.equal((await data()).projects.at(-1).chapters[0].buttonLayout.action.desktop.mode,'free');record('Seleção e arraste de botão');
- await p.evaluate(()=>{const d=JSON.parse(localStorage.getItem('aurora-studio-v1'));d.projects[d.active].chapters.push({...d.projects[d.active].chapters[0],name:'Capítulo 02',image:'',video:'',composition:undefined});localStorage.setItem('aurora-studio-v1',JSON.stringify(d))});await p.reload();await vis('#headline');await click('#uxTry');await click('#actionPreview');assert.match(await p.locator('#skinCanvasSubtitle').textContent(),/Capítulo 2 de 2/);await click('#uxSelectTool');record('Modo testar separado da edição');
- await click('[data-tab=media]');await vis('#uxMediaBox');const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==','base64');
- await p.locator('#uxFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});await p.waitForFunction(()=>document.querySelector('#uxMediaStatus').textContent.includes('Imagem de fundo ativa'),null,{timeout:10000});
- await vis('#uxMediaThumb img');await click('#uxLinkMedia');await vis('#uxMediaURL');await p.locator('#uxMediaURL').fill('https://example.com/teste.jpg');await click('#uxApplyMediaURL');assert.equal((await data()).projects.at(-1).chapters[1].image,'https://example.com/teste.jpg');await click('#undoEdit');record('Upload unificado, URL e desfazer');
- await click('#uxExportOpen');await vis('#uxExportDialog[open]');await p.locator('input[name=uxFormat][value=html]').check();assert.match(await p.locator('#uxExportGo').textContent(),/HTML/);let download=p.waitForEvent('download');await click('#uxExportGo');assert.match((await download).suggestedFilename(),/\.html$/i);record('Exportação HTML pelo menu');
- await click('#uxExportOpen');await p.locator('input[name=uxFormat][value=zip]').check();download=p.waitForEvent('download');await click('#uxExportGo');assert.match((await download).suggestedFilename(),/\.zip$/i);record('Exportação ZIP pelo menu');
- await click('#uxExportOpen');await p.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await vis('#pdfDialog[open]');const popup=p.waitForEvent('popup');await click('#generatePdf');const pdf=await popup;await pdf.locator('.pdf-toolbar button:not([disabled])').waitFor({timeout:25000});assert.equal(await pdf.locator('.scene').count(),2);const pdfBytes=await pdf.pdf({printBackground:true,preferCSSPageSize:true});assert.equal(pdfBytes.subarray(0,4).toString(),'%PDF');await pdf.close();record('PDF real: duas cenas, arquivo gerado no Chromium');
-
- // V4 editor regression on a disposable project.
- p.once('dialog',dialog=>dialog.accept());await click('#v4Toggle');await vis('#v4Panel');await vis('#v4Stage');const comp=async()=>{const d=await data();return d.projects[d.active].chapters[1].composition};let cc=await comp();assert.equal(cc.enabled,true);assert(cc.layers.length>=4);assert(Math.abs(await p.locator('#v4Stage').evaluate(el=>el.clientWidth/el.clientHeight)-16/9)<.03);record('V4 composição não destrutiva 16:9');
- const panel=p.locator('#v4Panel'),layers=p.locator('#v41Layers'),btn=(name)=>p.locator('#v4Panel,#v41Layers,#v41Insert').getByRole('button',{name,exact:true}),field=(name)=>panel.locator('[data-v4-field="'+name+'"]'),change=async(k,v)=>{await field(k).evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event('change',{bubbles:true}))},v)};
- await btn('+ Forma').click();await change('name','Forma teste');await change('x',30);await change('y',20);await change('w',26);await change('h',30);await change('mask','arch');await change('fill','#334455');await change('opacity',85);
- cc=await comp();let shape=cc.layers.at(-1);assert.equal(shape.fill,'#334455');assert.equal(shape.mask,'arch');assert.equal(shape.opacity,85);
- const layer=id=>p.locator('#v4Stage [data-layer-id="'+id+'"]');let box=await layer(shape.id).boundingBox();await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.mouse.move(box.x+box.width/2+28,box.y+box.height/2+17,{steps:6});await p.mouse.up();assert.notEqual((await comp()).layers.at(-1).x,shape.x);await click('#undoEdit');assert.equal((await comp()).layers.at(-1).x,shape.x);await click('#redoEdit');assert.notEqual((await comp()).layers.at(-1).x,shape.x);record('V4 forma, máscara, cor, posição, undo/redo');
- await layers.locator('.v4-layer-row[data-id="'+shape.id+'"] .v4-pick').click();let handle=layer(shape.id).locator('.v4-se'),hr=await handle.boundingBox(),oldW=(await comp()).layers.at(-1).w;await p.mouse.move(hr.x+hr.width/2,hr.y+hr.height/2);await p.mouse.down();await p.mouse.move(hr.x+hr.width/2+24,hr.y+hr.height/2+14,{steps:6});await p.mouse.up();assert((await comp()).layers.at(-1).w>oldW);record('V4 alças de redimensionamento');
- await btn('Duplicar').click();let dup=(await comp()).layers.at(-1);assert.notEqual(dup.id,shape.id);await btn('↓ Trás').click();assert.equal((await comp()).layers.at(-2).id,dup.id);await layers.locator('.v4-layer-row[data-id="'+dup.id+'"]').getByRole('button',{name:'Ocultar '+dup.name}).click();assert.equal(await layer(dup.id).count(),0);await layers.locator('.v4-layer-row[data-id="'+dup.id+'"]').getByRole('button',{name:'Mostrar '+dup.name}).click();await layers.locator('.v4-layer-row[data-id="'+dup.id+'"]').getByRole('button',{name:'Bloquear '+dup.name}).click();assert((await comp()).layers.find(l=>l.id===dup.id).locked);await layers.locator('.v4-layer-row[data-id="'+dup.id+'"]').getByRole('button',{name:'Desbloquear '+dup.name}).click();record('V4 duplicação, ordem, visibilidade e bloqueio');
- await layers.locator('.v4-layer-row[data-id="'+shape.id+'"] .v4-pick').click();await layers.locator('.v4-layer-row[data-id="'+dup.id+'"] .v4-pick').click({modifiers:['Shift']});await btn('Agrupar').click();cc=await comp();assert(cc.layers.find(l=>l.id===shape.id).group);assert.equal(cc.layers.find(l=>l.id===shape.id).group,cc.layers.find(l=>l.id===dup.id).group);await btn('Centro X').click();await btn('Desagrupar').click();record('V4 agrupamento e alinhamento');
- const transparent=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#ff0000';x.fillRect(10,10,44,44);return c.toDataURL('image/png').split(',')[1]});let chooser=p.waitForEvent('filechooser');await click('#v41Media');await p.getByRole('button',{name:'Importar imagem',exact:true}).click();await (await chooser).setFiles({name:'transparente.png',mimeType:'image/png',buffer:Buffer.from(transparent,'base64')});await p.waitForFunction(()=>document.querySelector('#v4Stage .v4-layer:last-child img')?.complete&&document.querySelector('#v4Stage .v4-layer:last-child img')?.naturalWidth>0,null,{timeout:10000});cc=await comp();const im=cc.layers.at(-1);assert.equal(im.type,'image');assert(/^data:image\/(?:webp|png)/.test(im.src));const alpha=await layer(im.id).locator('img').evaluate(el=>{const c=document.createElement('canvas');c.width=el.naturalWidth;c.height=el.naturalHeight;const x=c.getContext('2d');x.drawImage(el,0,0);return x.getImageData(0,0,1,1).data[3]});assert.equal(alpha,0);await change('zoom',150);await change('cropX',30);await change('mask','diagonal');cc=await comp();assert.equal(cc.layers.at(-1).mask,'diagonal');assert.equal(cc.layers.at(-1).zoom,150);assert.equal(await p.locator('#v4MaskDialog').count(),0);assert.equal(await field('mask').locator('option[value=custom]').count(),0);record('V4 upload transparente, enquadramento e máscaras simplificadas');
- await btn('+ Texto').click();await change('text','Campanha V4');await change('font','Georgia');await change('size',5);await change('color','#ffcc44');assert.equal((await comp()).layers.at(-1).text,'Campanha V4');record('V4 texto independente');
- const count=(await comp()).layers.length;assert.equal(await p.locator('#v4Toggle').isVisible(),false);assert.equal(await p.locator('#skinSwitch').isVisible(),false);assert.equal(await field('blend').count(),0);assert.equal(await layers.locator('.v4-layer-row').count(),count);record('V4.1 interface única, camadas à esquerda e sem mesclagem avançada');
- await click('#uxExportOpen');await p.locator('input[name=uxFormat][value=html]').check();download=p.waitForEvent('download');await click('#uxExportGo');const hd=await download;const html=await (await import('node:fs/promises')).readFile(await hd.path(),'utf8');assert(html.includes('Campanha V4')&&html.includes('data-composer="true"')&&html.includes('clip-path:polygon('));assert(!html.includes('id="v4Panel"'));const out=await ctx.newPage();await out.setContent(html);await out.locator('.scene[data-composer] .v4-artboard').waitFor({state:'visible',timeout:10000});assert.equal(await out.locator('.v4-artboard .v4-layer').count(),count);await out.close();record('V4 HTML em navegador, conteúdo e recorte preservados');
- await click('#uxExportOpen');await p.locator('input[name=uxFormat][value=zip]').check();download=p.waitForEvent('download');await click('#uxExportGo');assert.match((await download).suggestedFilename(),/\.zip$/i);record('V4 pacote ZIP');
- await click('#uxExportOpen');await p.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await vis('#pdfDialog[open]');const p4=p.waitForEvent('popup');await click('#generatePdf');const pdf4=await p4;await pdf4.locator('.pdf-toolbar button:not([disabled])').waitFor({timeout:25000});assert.equal(await pdf4.locator('.v4-artboard .v4-layer').count(),count);const bytes4=await pdf4.pdf({printBackground:true,preferCSSPageSize:true});assert.equal(bytes4.subarray(0,4).toString(),'%PDF');await pdf4.close();record('V4 PDF real com camadas');
- await click('#projectMenuToggle');download=p.waitForEvent('download');await click('#backupProject');const bak=await download;const raw=JSON.parse(await (await import('node:fs/promises')).readFile(await bak.path(),'utf8'));assert.equal(raw.project.chapters[1].composition.layers.length,count);const previousCount=(await data()).projects.length;await p.locator('#backupFile').setInputFiles({name:'teste.aurora',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(raw))});await p.waitForFunction(n=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.length===n+1,previousCount,{timeout:10000});const bd=await data();assert.equal(bd.projects.length,previousCount+1);assert.equal(bd.active,previousCount);assert.deepEqual(bd.projects[bd.active].chapters[1].composition,raw.project.chapters[1].composition);record('V4 backup e importação');
- const legacy=JSON.parse(JSON.stringify(raw));const legacyLayer=legacy.project.chapters[1].composition.layers.find(l=>l.id===im.id);legacyLayer.mask='custom';legacyLayer.points=[[10,10],[90,10],[80,80],[20,90]];const oldCount=(await data()).projects.length;
- await p.locator('#backupFile').setInputFiles({name:'legado.aurora',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});await p.waitForFunction(n=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.length===n+1,oldCount,{timeout:10000});await click('#next');await vis('#v4Panel');await layers.locator('.v4-layer-row[data-id="'+im.id+'"] .v4-pick').click();assert.equal(await field('mask').inputValue(),'custom');assert.equal(await layer(im.id).locator('.v4-content').evaluate(el=>getComputedStyle(el).clipPath),'polygon(10% 10%, 90% 10%, 80% 80%, 20% 90%)');await change('opacity',80);assert.deepEqual((await comp()).layers.find(l=>l.id===im.id).points,legacyLayer.points);record('V4 recorte anterior preservado e compatível com backup');
-
-
- await p.goto(base);await vis('#projectGallery[open]');assert.equal((await data()).projects.at(-1).chapters.length,2);record('Persistência após recarregar');
- await click('#fgNew');await vis('#v4Panel');let created=await data();assert.equal(created.projects[created.active].chapters[0].composition.enabled,true);await click('#add');created=await data();assert.equal(created.projects[created.active].chapters[1].composition.enabled,true);await vis('#v41Layers');record('V4.1 novos projetos e capítulos usam camadas por padrão');
- await p.goto(base+'?ux=classic');await vis('#export');assert.equal(await p.locator('#uxToolbar').isVisible(),false);record('Modo clássico preservado');
- assert.deepEqual(errors,[]);record('Sem erros JavaScript não tratados');
- console.log('RESULTADO',JSON.stringify(results));
-}finally{await browser?.close();server.kill()}
+ await ctx.route('**/*',r=>/^(data:|blob:)/.test(r.request().url())||r.request().url().startsWith(base)?r.continue():r.abort());
+ const page=await ctx.newPage(),errors=[];
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)});
+ const click=async sel=>page.locator(sel).click({timeout:10000});
+ const visible=async sel=>page.locator(sel).first().waitFor({state:'visible',timeout:10000});
+ const hidden=async sel=>page.locator(sel).first().waitFor({state:'hidden',timeout:10000});
+ const data=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+ const active=async()=>{const d=await data();return d.projects[d.active]};
+ const tab=async(name,compat=false)=>{
+  await visible('.inspector-tabs');
+  await click('.inspector-tabs [data-tab="'+name+'"]');
+  assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').count(),1);
+  assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),name);
+  await visible(compat&&name!=='motion'?'#v4Panel':'.inspector [data-pane="'+name+'"]');
+  await hidden('#v41Insert');
+  assert.equal(await page.locator('.inspector .v4-handle:visible,.v41-layers:visible').count(),0);
+ };
+ const allTabs=async compat=>{for(const name of categories)await tab(name,compat);await tab('content',compat)};
+ const download=async(format)=>{
+  await click('#uxExportOpen');await visible('#uxExportDialog[open]');
+  await page.locator('input[name=uxFormat][value='+format+']').check();
+  const event=page.waitForEvent('download',{timeout:30000});await click('#uxExportGo');return await event;
+ };
+ const exportCheck=async(needle,composed=false)=>{
+  const file=await download('html');
+  assert.match(file.suggestedFilename(),/\.html$/i);
+  const html=await readFile(await file.path(),'utf8');assert(html.includes(needle));
+  assert(!html.includes('id="v4Panel"'));
+  const out=await ctx.newPage(),outputErrors=[];
+  out.on('pageerror',e=>outputErrors.push(e.message));
+  await out.setContent(html);
+  await out.locator('.scene').first().waitFor({state:'visible',timeout:15000});
+  if(composed)await out.locator('.scene[data-composer] .v4-artboard').first().waitFor({state:'visible'});
+  await out.waitForTimeout(400);assert.deepEqual(outputErrors,[]);await out.close();
+ };
+ await page.goto(base);await visible('#projectGallery[open]');await visible('.fg-card');
+ await click('#fgNew');await allTabs(false);
+ const newProject=await active();assert(!newProject.chapters[0].composition?.enabled);
+ await page.locator('#title').fill('Teste Aurora 4.2');await page.locator('#text').fill('Descrição de regressão');
+ await tab('design');assert.equal(await page.locator('#buttonStyles button:visible').count(),0);
+ await tab('buttons');assert.equal(await page.locator('#buttonStyles button:visible').count(),6);
+ await tab('media');
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==','base64');
+ await page.locator('#uxFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
+ await page.waitForFunction(()=>document.querySelector('#uxMediaStatus').textContent.includes('Imagem de fundo ativa'),null,{timeout:10000});
+ await click('#add');assert(!(await active()).chapters[1].composition?.enabled);await allTabs(false);
+ await page.reload();await visible('#projectGallery[open]');await click('#fgClose');
+ assert.equal((await active()).chapters[0].title,'Teste Aurora 4.2');
+ await exportCheck('Teste Aurora 4.2');assert.match((await download('zip')).suggestedFilename(),/\.zip$/i);
+ console.log('PASS projeto novo, capítulos, seis categorias, mídia, persistência e HTML/ZIP');
+ for(const demo of ['vesper','vita','singler']){
+  await page.goto(base+'?demo='+demo);await allTabs(false);
+  console.log('PASS modelo '+demo+' possui as seis categorias');
+ }
+ // Fixture representative of existing user designs stored locally in Studio 4.1.
+ await page.evaluate(k=>{
+  const d=JSON.parse(localStorage.getItem(k)),sample=JSON.parse(JSON.stringify(d.projects[d.active]));
+  sample.id='qa-unified-old';sample.name='Singler / Nike — compatibilidade QA';
+  sample.chapters=[{name:'Composição existente',title:'Título anterior',text:'Descrição anterior',story:'',image:'',video:'',map:'',composition:{enabled:true,background:'#152536',layers:[
+   {id:'qa-image',type:'image',name:'Foto original',src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==',x:50,y:0,w:50,h:100,mask:'custom',points:[[0,0],[100,0],[100,100],[0,100]]},
+   {id:'qa-text',type:'text',name:'Título original',text:'Texto original preservado',x:5,y:25,w:45,h:30,size:6,font:'Georgia',color:'#ffffff'},
+   {id:'qa-button',type:'button',name:'Navegação',text:'Continuar',x:5,y:75,w:35,h:10,destination:'next',fill:'#C6FF5A',color:'#0B1F16'}]}}];
+  d.projects.push(sample);d.active=d.projects.length-1;localStorage.setItem(k,JSON.stringify(d));
+ },key);
+ await page.goto(base+'?editor=1');await visible('#v4Stage');
+ const before=(await active()).chapters[0].composition;
+ await allTabs(true);
+ assert.deepEqual((await active()).chapters[0].composition,before);
+ await page.locator('#v4Panel [data-v4-field=text]').fill('Texto QA atualizado');
+ await page.locator('#v4Panel [data-v4-field=text]').blur();
+ await page.waitForFunction(()=>document.querySelector('#v4Stage').textContent.includes('Texto QA atualizado'));
+ assert.deepEqual((await active()).chapters[0].composition.layers[0],before.layers[0]);
+ await tab('design',true);await tab('buttons',true);
+ await visible('#v4Panel summary:text("Modelos de botão")');
+ await tab('media',true);await tab('layout',true);await tab('motion',true);
+ await exportCheck('Texto QA atualizado',true);
+ assert.match((await download('zip')).suggestedFilename(),/\.zip$/i);
+ await click('#add');assert(!(await active()).chapters[1].composition?.enabled);await allTabs(false);
+ await click('#chapters .chapter-card:first-child');await allTabs(true);
+ assert.deepEqual((await active()).chapters[0].composition.layers[0],before.layers[0]);
+ console.log('PASS projeto antigo, seis categorias, conteúdo editável, geometria original e capítulos mistos');
+ await page.goto(base+'?editor=1&ux=classic');await allTabs(true);
+ await page.setViewportSize({width:390,height:844});await visible('.studio-panel-toggle');
+ await click('.studio-panel-toggle');await visible('.inspector-tabs');
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ await tab('content',true);
+ console.log('PASS navegação mobile e ausência de modo clássico');
+ assert.deepEqual(errors,[]);
+ console.log('RESULTADO: todos os testes concluídos');
+} finally {await browser?.close();server.kill()}

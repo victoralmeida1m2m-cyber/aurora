@@ -1,7 +1,7 @@
 name: Aurora Studio UX smoke tests
 on:
   push:
-    branches: [aurora-studio]
+    branches: [aurora-studio, 'fix/editor-unificado-modelo-2']
     paths:
       - 'index.html'
       - 'studio-*.css'
