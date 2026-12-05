@@ -22,6 +22,15 @@ try {
  const hidden=async sel=>page.locator(sel).first().waitFor({state:'hidden',timeout:10000});
  const data=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
  const active=async()=>{const d=await data();return d.projects[d.active]};
+ const drag=async(sel,dx,dy)=>{
+  const target=page.locator(sel).first();await target.scrollIntoViewIfNeeded();
+  const b=await target.boundingBox();assert(b&&b.width>0&&b.height>0,sel);
+  await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();
+  await page.mouse.move(b.x+b.width/2+dx,b.y+b.height/2+dy,{steps:8});await page.mouse.up();
+ };
+ const currentChapter=async()=> (await active()).chapters[0];
+ const layer=async id=>(await currentChapter()).composition.layers.find(l=>l.id===id);
+ const keyPress=async k=>{await page.locator('#preview').focus();await page.keyboard.press(k)};
  const tab=async(name,compat=false)=>{
   await visible('.inspector-tabs');
   await click('.inspector-tabs [data-tab="'+name+'"]');
@@ -52,7 +61,7 @@ try {
   await out.setContent(html);
   await out.locator('.scene').first().waitFor({state:'visible',timeout:15000});
   if(composed)await out.locator('.scene[data-composer] .v4-artboard').first().waitFor({state:'visible'});
-  else if(needle==='Teste Aurora 4.3'){assert.equal(await out.locator('.scene h1').first().evaluate(e=>getComputedStyle(e).color),'rgb(234, 179, 8)');assert.equal(await out.locator('.scene').first().evaluate(e=>e.style.getPropertyValue('--studio-bg')),'#0b1f16');}
+  else if(needle==='Teste Aurora 4.3'){assert.equal(await out.locator('.scene h1').first().evaluate(e=>getComputedStyle(e).color),'rgb(234, 179, 8)');assert.equal(await out.locator('.scene').first().evaluate(e=>e.style.getPropertyValue('--studio-bg')),'#0b1f16');assert((await out.locator('.scene .v45-overlay .v4-words').allTextContents()).includes('Texto editável 4.5'));assert.notEqual(await out.locator('.scene h1').first().evaluate(e=>e.style.translate),'');}
   await out.waitForTimeout(400);assert.deepEqual(outputErrors,[]);await out.close();
  };
  await page.goto(base);await visible('#projectGallery[open]');await visible('.fg-card');
@@ -74,6 +83,43 @@ try {
  await page.locator('#editor-target').selectOption('text');
  await page.locator('#editor-text').fill('Descrição de regressão');
  await tab('design');await page.locator('#headline').click();assert.equal(await page.locator('#editor-target').inputValue(),'title');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');assert.equal(await page.locator('.studio-text-inline:visible').count(),0);
+ await drag('#headline',45,24);
+ assert((await currentChapter()).nativeEdits.title.x>0,'native title dragged');
+ await keyPress('Delete');assert.equal((await currentChapter()).nativeEdits.title.hidden,true);
+ await keyPress('Control+z');assert(!(await currentChapter()).nativeEdits?.title?.hidden);
+ await keyPress('Control+y');assert.equal((await currentChapter()).nativeEdits.title.hidden,true);
+ await keyPress('Control+z');assert(!(await currentChapter()).nativeEdits?.title?.hidden);
+ await tab('content');assert.equal(await page.locator('#studioAddText').count(),1);
+ assert.equal(await page.locator('.studio-text-standard').count(),3);
+ assert.equal(await page.locator('.studio-text-model').count(),16);
+ await page.locator('.studio-text-search').fill('Perfume');assert.equal(await page.locator('.studio-text-model:visible').count(),1);
+ await page.locator('.studio-text-search').fill('');
+ await click('#studioAddText');
+ const singleId=(await currentChapter()).composition.layers.at(-1).id;
+ assert.equal((await currentChapter()).composition.enabled,false);
+ assert.equal((await currentChapter()).composition.overlay,true);
+ await page.locator('#editor-text').fill('Texto editável 4.5');
+ assert.equal((await layer(singleId)).text,'Texto editável 4.5');
+ const orig=await layer(singleId);
+ await drag('#v4Stage [data-layer-id="'+singleId+'"]',30,18);
+ assert((await layer(singleId)).x>orig.x);
+ await visible('#studioSelectionBox');
+ const preResize=await layer(singleId);
+ await drag('#studioSelectionBox [data-object-handle=se]',24,12);
+ assert((await layer(singleId)).w>preResize.w);
+ await keyPress('ArrowRight');assert((await layer(singleId)).x>preResize.x);
+ await keyPress('Control+d');const copy=(await currentChapter()).composition.layers.at(-1);
+ assert.notEqual(copy.id,singleId);assert.equal(copy.text,'Texto editável 4.5');
+ await keyPress('Delete');assert(!(await layer(copy.id)));
+ await keyPress('Control+z');assert(await layer(copy.id));
+ await keyPress('Control+y');assert(!(await layer(copy.id)));
+ await tab('content');await click('[data-text-model=Perfume]');
+ const models=(await currentChapter()).composition.layers;
+ assert(models.some(l=>l.text==='L’ESSENCE'));assert(models.some(l=>l.text==='EAU DE PARFUM'));
+ assert.equal((await currentChapter()).title,'Teste Aurora 4.3');
+ await page.locator('#editor-text').fill('Perfume QA editável');
+ await page.keyboard.press('Delete');assert.equal((await currentChapter()).composition.layers.length,models.length);
+ console.log('PASS arraste nativo, inserção, 16 modelos editáveis, pesquisa, redimensionar, Delete, duplicar, setas e undo/redo');
  await tab('design');await page.locator('#editor-background').evaluate(el=>{el.value='#0b1f16';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].designOverrides.bgColor,'#0b1f16');
  assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');
@@ -108,6 +154,14 @@ try {
  const before=(await active()).chapters[0].composition;
  await allTabs(true);
  assert.deepEqual((await active()).chapters[0].composition,before);
+ await drag('#v4Stage [data-layer-id=qa-image]',-30,15);
+ assert((await layer('qa-image')).x<before.layers[0].x);
+ await keyPress('Control+z');assert.deepEqual(await layer('qa-image'),before.layers[0]);
+ await drag('#v4Stage [data-layer-id=qa-button]',30,-15);
+ assert((await layer('qa-button')).x>before.layers[2].x);
+ await keyPress('Delete');assert(!(await layer('qa-button')));
+ await keyPress('Control+z');assert(await layer('qa-button'));
+ console.log('PASS objetos em composições antigas: imagem, botão, Delete e desfazer');
  await tab('design',true);await page.locator('#v4Stage [data-layer-id=qa-text]').click();assert.equal(await page.locator('#editor-target').inputValue(),'qa-text');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');
  await page.locator('#editor-text').fill('Texto QA atualizado');
  await page.locator('#editor-font').selectOption('Georgia');
@@ -136,7 +190,7 @@ try {
  assert.equal(await page.locator('#studioToolRail').evaluate(e=>getComputedStyle(e).flexDirection),'row');
  await tab('content',true);await tab('media',true);await showProjects();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
- await tab('content',true);
+ await tab('content',true);assert.equal(await page.locator('.studio-text-model').count(),16);
  console.log('PASS navegação mobile e ausência de modo clássico');
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
