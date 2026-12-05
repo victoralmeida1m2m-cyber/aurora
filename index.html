@@ -145,6 +145,30 @@ html[data-ux=modern] #v4Panel .v4-text-align [aria-pressed=true]{border-color:va
 #v4LibraryDialog #v4LibraryItems{min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px 5px 6px 2px}
 #v4LibraryDialog .v4-library-grid button{min-width:0;overflow-wrap:anywhere}
 #v41Layers .v4-layer-list{margin-bottom:6px}
+</style><style>html[data-ux=modern] .studio-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 0}
+html[data-ux=modern] .studio-style-grid button{display:grid;gap:4px;min-width:0;text-align:left;padding:6px;font-size:11px}
+html[data-ux=modern] .studio-style-sample{display:grid;place-items:center;min-height:28px;font-size:15px;text-align:center}
+html[data-ux=modern] .studio-background{display:flex;align-items:center;gap:7px;margin:0;padding:4px 8px;border:1px solid var(--line);border-radius:7px}
+html[data-ux=modern] .studio-background input{width:34px;height:30px;padding:2px}
+html[data-ux=modern] .studio-text-box{margin:0 0 10px;padding:10px;border:1px solid var(--accent);background:var(--panel);border-radius:7px}
+html[data-ux=modern] .studio-text-box textarea{font-size:16px;min-height:64px}
+html[data-ux=modern] .studio-mobile-chapters{display:none}
+@media(max-width:900px){
+ html[data-ux=modern] body{min-width:0!important}
+ html[data-ux=modern] .desktop-notice{display:none!important}
+ html[data-ux=modern] body>.top{display:flex!important;height:auto;padding:10px 12px;gap:8px;flex-wrap:wrap}
+ html[data-ux=modern] body>.workspace{display:flex!important;flex-direction:column;min-height:0}
+ html[data-ux=modern] .top-actions{flex-wrap:wrap;gap:5px}
+ html[data-ux=modern] .workspace>.canvas{order:-1;padding:12px;overflow:visible}
+ html[data-ux=modern] .workspace>.side,html[data-ux=modern] .workspace>.inspector{display:none}
+ html[data-ux=modern][data-mobile-panel=chapters] .workspace>.side,
+ html[data-ux=modern][data-mobile-panel=edit] .workspace>.inspector{display:block!important;position:static;width:100%;max-height:none;overflow:visible}
+ html[data-ux=modern] .studio-mobile-chapters{display:inline-block;min-height:40px}
+ html[data-ux=modern] .canvas-header{flex-wrap:wrap}
+ html[data-ux=modern] .ux-toolbar,html[data-ux=modern] #v41Insert{flex-wrap:wrap}
+ html[data-ux=modern] #wbDock{display:none!important}
+ html[data-ux=modern] .studio-panel-toggle{order:4}
+}
 </style></head><body>
 <header class="top"><div class="brand studio-brand"><span class="studio-mark"><img src="studio-assets/aurora-logo.png" width="44" height="44" alt=""></span><div class="studio-wordmark">AURORA <small>STUDIO / EDITOR 2.2</small></div></div><div class="ux-project-title" id="uxProjectTitle" hidden></div><div class="top-actions"><div class="history-tools"><button id="undoEdit" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled>↶</button><button id="redoEdit" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled>↷</button></div><span class="saved" id="saved">Rascunho local</span><a href="experience.html" class="subtle">Ver AURORA</a><button id="exportPdf" class="ghost" title="Apresentação estática em PDF, uma página por capítulo">Exportar PDF</button><button id="exportZip" class="ghost" title="HTML com MP4 separados, recomendado para hospedagem">Exportar ZIP</button><button id="export" class="primary">Exportar HTML ↗</button><button id="uxHeaderPreview" type="button" hidden>Prévia ↗</button><button id="uxExportOpen" type="button" class="primary" hidden>Exportar ↓</button><details id="uxSettings" class="ux-settings" hidden><summary aria-label="Preferências do editor" title="Preferências do editor">⚙</summary><div id="uxSettingsPanel"><p>Interface</p></div></details></div></header>
 <main class="workspace"><aside class="side"><button id="uxHome" class="wide ghost ux-home" type="button" hidden>← Meus projetos</button><div class="project-list compact-projects"><div class="side-head"><p class="section-label">Meus designs</p><span class="project-total" id="projectTotal"></span><button type="button" class="wb-collapse" id="wbProjectsToggle" aria-controls="wbProjectGroup" aria-expanded="true" aria-label="Recolher projetos" hidden>⌄</button></div><div id="wbProjectGroup"><div class="project-select-row"><select id="projects" aria-label="Design atual"></select><details class="project-menu" id="projectMenu"><summary id="projectMenuToggle" aria-label="Gerenciar design" title="Gerenciar design"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="project-menu-pop"><button class="refine-project" id="duplicateProject">Duplicar design</button><button class="refine-project" id="backupProject">Salvar backup</button><button class="refine-project" id="importProject">Importar backup</button><input type="file" id="backupFile" accept=".aurora,.json,application/json" hidden><hr class="divider"><button type="button" class="refine-project" id="refineVesper" hidden>Refinar visual VESPER</button><button type="button" class="refine-project" id="undoVesper" hidden>Restaurar visual anterior</button><button type="button" class="delete-project" id="deleteProject"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Excluir design</button></div></details></div><button class="wide primary new-design" id="new"><span aria-hidden="true">+</span> Novo design</button><button class="wide ghost browse-templates" id="templates"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Biblioteca de modelos</button><button type="button" class="wide ghost browse-templates" id="openProjectGallery"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3z"/><path d="M6 3h12v6"/></svg> Galeria de projetos</button></div></div><div class="side-head"><p class="section-label">Capítulos</p><span class="tag" id="count">04</span><button type="button" class="wb-collapse" id="wbChaptersToggle" aria-controls="wbChapterGroup" aria-expanded="true" aria-label="Recolher capítulos" hidden>⌄</button></div><div id="wbChapterGroup"><div class="chapter-list" id="chapters"></div><button class="wide add" id="add">+ Adicionar capítulo</button></div><section id="v41Layers" class="v41-layers" aria-label="Camadas" hidden></section><div class="wb-sidebar-hint"><hr class="divider"><p class="section-label">Seu espaço criativo</p><p class="subtle">Crie uma narrativa visual, personalize as cenas e exporte uma experiência pronta para hospedar.</p></div></aside>
@@ -827,7 +851,7 @@ const v4ID=()=> 'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,1
 function v4Layer(raw={}){const t=v4Types.includes(raw.type)?raw.type:'shape';return {
  id:typeof raw.id==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(raw.id)?raw.id:v4ID(),type:t,name:trimField(raw.name,70)||({image:'Imagem',video:'Vídeo',text:'Texto',shape:'Forma',button:'Botão'})[t],
  x:clamp(raw.x,-100,100,10),y:clamp(raw.y,-100,100,10),w:clamp(raw.w,1,200,40),h:clamp(raw.h,1,200,40),rotate:clamp(raw.rotate,-180,180,0),opacity:clamp(raw.opacity,0,100,100),hidden:raw.hidden===true,locked:raw.locked===true,group:typeof raw.group==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(raw.group)?raw.group:'',
- src:t==='image'?safeMedia(raw.src):t==='video'?safeMedia(raw.src,true):'',text:trimField(raw.text,2000),fill:safeColor(raw.fill,t==='shape'?'#193d2d':'#0b1f16'),color:safeColor(raw.color,'#f7f4eb'),font:v4Fonts.includes(raw.font)?raw.font:'Arial',size:clamp(raw.size,.8,30,6),weight:[400,500,600,700,900].includes(Number(raw.weight))?Number(raw.weight):400,align:['left','center','right'].includes(raw.align)?raw.align:'left',italic:raw.italic===true,tracking:clamp(raw.tracking,-.12,.3,0),
+ src:t==='image'?safeMedia(raw.src):t==='video'?safeMedia(raw.src,true):'',text:trimField(raw.text,2000),fill:t==='button'&&raw.fill==='transparent'?'transparent':safeColor(raw.fill,t==='shape'?'#193d2d':'#0b1f16'),color:safeColor(raw.color,'#f7f4eb'),font:v4Fonts.includes(raw.font)?raw.font:'Arial',size:clamp(raw.size,.8,30,6),weight:[400,500,600,700,900].includes(Number(raw.weight))?Number(raw.weight):400,align:['left','center','right'].includes(raw.align)?raw.align:'left',italic:raw.italic===true,tracking:clamp(raw.tracking,-.12,.3,0),
  fit:['cover','contain','fill'].includes(raw.fit)?raw.fit:'cover',zoom:clamp(raw.zoom,100,400,100),cropX:clamp(raw.cropX,0,100,50),cropY:clamp(raw.cropY,0,100,50),mask:v4Masks.includes(raw.mask)?raw.mask:'rectangle',points:Array.isArray(raw.points)?raw.points.slice(0,80).filter(p=>Array.isArray(p)&&p.length===2).map(p=>[clamp(p[0],0,100,0),clamp(p[1],0,100,0)]):[],radius:clamp(raw.radius,0,50,12),border:clamp(raw.border,0,3,0),borderColor:safeColor(raw.borderColor,'#f7f4eb'),shadow:clamp(raw.shadow,0,100,0),blur:clamp(raw.blur,0,3,0),blend:v4Blends.includes(raw.blend)?raw.blend:'normal',destination:['next','chapter','link'].includes(raw.destination)?raw.destination:'next',target:Math.floor(clamp(raw.target,0,99,0)),link:safeLink(raw.link)}}
 function v4Normalize(raw){const seen=new Set();return {enabled:raw?.enabled===true,background:safeColor(raw?.background,'#f7f4eb'),layers:(Array.isArray(raw?.layers)?raw.layers:[]).slice(0,80).map(l=>{const a=v4Layer(l||{});if(seen.has(a.id))a.id=v4ID();seen.add(a.id);return a})}}
 function v4VideoRefs(p,visibleOnly=false){return p.chapters.flatMap(c=>visibleOnly?(c.composition?.enabled?c.composition.layers.filter(l=>l.type==='video'&&!l.hidden).map(l=>l.src):[c.video]):[c.video,...(c.composition?.layers||[]).filter(l=>l.type==='video').map(l=>l.src)])}
@@ -919,8 +943,8 @@ function v4ColorControl(parent,label,key,value,options){
  const field=v4Node('details','v4-color-control');
  const heading=v4Node('summary','',label);
  const chip=v4Node('span','v4-color-chip');
- const code=v4Node('code','',initial.toUpperCase());
- chip.style.backgroundColor=initial;
+ const code=v4Node('code','',value==='transparent'?'Transparente':initial.toUpperCase());
+ chip.style.backgroundColor=value==='transparent'?'transparent':initial;
  heading.append(chip,code);
  field.append(heading);
  parent.append(field);
@@ -956,7 +980,7 @@ function v4ColorControl(parent,label,key,value,options){
  const apply=v4Btn('Aplicar cor',()=>{
   if(!hex.reportValidity())return;
   const result='#'+hex.value.replace(/^#/,'').toLowerCase();
-  if(result===initial){field.open=false;return}
+  if(result===value){field.open=false;return}
   if(options.change)options.change(result);
   else v4Change(key,result);
  });
@@ -1114,6 +1138,156 @@ function v4TextAlignment(parent,layer){
  }
  parent.append(group);
 }
+const studioTitleStyles=[
+ ['Editorial','Cormorant Garamond',700,6.5,0],
+ ['Luxo','Bodoni Moda',600,6,-.035],
+ ['Impacto','Archivo Black',400,5.5,-.025],
+ ['Moderno','DM Sans',700,5.8,-.02]
+];
+const studioButtonStyles=[
+ ['Sólido',{fill:'#d4e8a1',color:'#172016',mask:'rectangle',border:0}],
+ ['Contorno',{fill:'transparent',color:'#f0f1eb',mask:'rectangle',border:.12,borderColor:'#f0f1eb'}],
+ ['Cápsula',{fill:'#d4e8a1',color:'#172016',mask:'rounded',radius:50,border:0}],
+ ['Editorial',{fill:'#f0f1eb',color:'#172016',mask:'rounded',radius:4,border:0}],
+ ['Noturno',{fill:'#18201a',color:'#f0f1eb',mask:'rounded',radius:12,border:.1,borderColor:'#d4e8a1'}],
+ ['Contraste',{fill:'#204638',color:'#ffffff',mask:'rectangle',border:0}]
+];
+function studioStyleChoices(parent,layer){
+ const isText=layer.type==='text';
+ const details=v4Node('details','v4-section');
+ details.append(v4Node('summary','',isText?'Modelos de título':'Modelos de botão'));
+ const grid=v4Node('div','studio-style-grid');
+ const options=isText?studioTitleStyles.map(([name,font,weight,size,tracking])=>[name,{font,weight,size,tracking,italic:false}]):studioButtonStyles;
+ for(const [name,style] of options){
+  const tile=v4Btn(name,()=>v4Write(()=>{
+   const updated=v4Layer({...layer,...style});
+   Object.assign(layer,updated);
+  }),layer.locked);
+  const sample=v4Node('span','studio-style-sample',isText?'Aa':'Continuar');
+  sample.setAttribute('aria-hidden','true');
+  if(isText){sample.style.fontFamily=fontStack(style.font,'serif');sample.style.fontWeight=style.weight}
+  else{
+   sample.style.backgroundColor=style.fill;
+   sample.style.color=style.color;
+   sample.style.border=style.border?'1px solid '+style.borderColor:'0';
+   sample.style.borderRadius=style.mask==='rounded'?style.radius+'px':'0';
+  }
+  tile.prepend(sample);
+  grid.append(tile);
+ }
+ if(isText)details.addEventListener('toggle',()=>{
+  if(!details.open)return;
+  for(const [,font,weight] of studioTitleStyles){
+   const spec=fontSpec(font,weight);
+   const href='https://fonts.googleapis.com/css2?family='+spec+'&display=swap';
+   if(!spec||loadedFontUrls.has(href))continue;
+   const link=document.createElement('link');
+   link.rel='stylesheet';link.href=href;
+   loadedFontUrls.add(href);
+   link.onerror=()=>{loadedFontUrls.delete(href);link.remove()};
+   document.head.append(link);
+  }
+ });
+ details.append(grid);
+ parent.append(details);
+}
+let studioTextDraft;
+function studioOpenText(layer){
+ if(uxTesting||layer.locked)return;
+ const chapter=current();
+ const form=v4Node('form','studio-text-box');
+ const label=v4Node('label','','Texto na arte');
+ const field=v4Node('textarea','');
+ field.value=layer.text;
+ field.rows=3;
+ field.maxLength=2000;
+ label.append(field);
+ const actions=v4Node('div','v4-row');
+ const cancel=v4Btn('Cancelar',()=>form.remove());
+ const apply=v4Btn('Salvar texto',()=>{});
+ apply.type='submit';
+ apply.className='primary';
+ actions.append(cancel,apply);
+ form.append(label,actions);
+ studioTextDraft?.remove();
+ studioTextDraft=form;
+ form.dataset.chapter=String(selected);
+ const wrap=$('previewWrap');
+ wrap.insertBefore(form,wrap.firstChild);
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(current()!==chapter||!v4Doc()?.layers.includes(layer)||layer.locked){form.remove();return}
+  if(layer.text===field.value||v4Write(()=>{layer.text=field.value}))form.remove();
+ };
+ field.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.stopPropagation();form.remove()}
+  if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();form.requestSubmit()}
+ });
+ form.scrollIntoView({block:'nearest'});
+ field.focus({preventScroll:true});
+}
+function studioResponsiveControls(){
+ const root=document.documentElement;
+ const header=document.querySelector('.canvas-header');
+ const sidebar=document.querySelector('.workspace>.side');
+ const inspector=$('studioEditPanel');
+ const media=matchMedia('(max-width:900px)');
+ sidebar.id='studioChapterPanel';
+ const navigation=v4Btn('Capítulos',()=>{
+  const target=root.dataset.mobilePanel==='chapters'?'':'chapters';
+  openPanel(target);
+ });
+ navigation.className='studio-mobile-chapters';
+ navigation.setAttribute('aria-controls',sidebar.id);
+ navigation.setAttribute('aria-expanded','false');
+ const inspectorToggle=header.querySelector('.studio-panel-toggle');
+ function openPanel(panel){
+  root.dataset.mobilePanel=panel;
+  navigation.setAttribute('aria-expanded',String(panel==='chapters'));
+  if(media.matches){
+   inspector.hidden=false;
+   inspectorToggle.textContent=panel==='edit'?'Ocultar edição':'Mostrar edição';
+   inspectorToggle.setAttribute('aria-expanded',String(panel==='edit'));
+   if(panel)(panel==='edit'?inspector:sidebar).scrollIntoView({block:'nearest'});
+  }
+ }
+ inspectorToggle.addEventListener('click',event=>{
+  if(!media.matches)return;
+  event.stopImmediatePropagation();
+  openPanel(root.dataset.mobilePanel==='edit'?'':'edit');
+ },true);
+ media.addEventListener('change',()=>{
+  openPanel('');
+  if(!media.matches){
+   const hidden=root.hasAttribute('data-inspector-hidden');
+   inspector.hidden=hidden;
+   inspectorToggle.textContent=hidden?'Mostrar edição':'Ocultar edição';
+   inspectorToggle.setAttribute('aria-expanded',String(!hidden));
+  }
+ });
+ header.append(navigation);
+ const color=v4Node('input','');
+ color.type='color';
+ const background=v4Node('label','studio-background','Fundo');
+ background.append(color);
+ header.append(background);
+ const syncColor=()=>{
+  color.value=v4Active()?v4Doc().background:designValues(project()).bg;
+ };
+ color.onchange=()=>{
+  if(v4Active())v4Write(()=>{v4Doc().background=color.value});
+  else{$('bgColor').value=color.value;$('bgColor').dispatchEvent(new Event('input'))}
+  syncColor();
+ };
+ const refresh=v4Refresh;
+ v4Refresh=function(){
+  if(studioTextDraft&&studioTextDraft.dataset.chapter!==String(selected))studioTextDraft.remove();
+  refresh();syncColor();
+ };
+ openPanel('');
+ syncColor();
+}
+
 function v4PanelRender(){const p=$('v4Panel'),lp=$('v41Layers'),scroll=lp.querySelector('.v4-layer-list')?.scrollTop||0,sections=new Map([...p.querySelectorAll('details.v4-section')].map(d=>[d.querySelector('summary').textContent,d.open]));p.replaceChildren();lp.replaceChildren();if(!v4Active())return;const d=v4Doc(),l=v4Primary(),items=v4Items(),h=v4Node('div','v4-panel-head');h.append(v4Node('strong','',l?'Elemento selecionado':'Capítulo atual'));p.append(h);
  const settings=v4Section(p,'Configurações do capítulo',!l);v4Field(settings,'Nome do projeto','projectTitle',project().name,'text',{maxLength:70,change:v=>{project().name=v.trim()||'Novo design';render()}});v4Field(settings,'Nome do capítulo','chapterTitle',current().name,'text',{maxLength:70,change:v=>{current().name=v.trim()||'Capítulo';render()}});
  const preset=v4Field(settings,'Composição pronta','preset','','select',{
@@ -1131,7 +1305,7 @@ function v4PanelRender(){const p=$('v4Panel'),lp=$('v41Layers'),scroll=lp.queryS
  const geo=v4Section(p,'Posição e tamanho',items.length>1),nums=v4Row(geo);for(const [k,n] of [['w','Largura (%)'],['h','Altura (%)']])v4Field(nums,n,k,l[k],'number',{min:1,max:200,step:.1,disabled:locked});v4Field(geo,'Rotação (°)','rotate',l.rotate,'number',{min:-180,max:180,disabled:locked});const al=v4Row(geo);for(const [label,axis,which] of [['Esq.','x','start'],['Centro horizontal','x','center'],['Dir.','x','end'],['Topo','y','start'],['Centro vertical','y','center'],['Base','y','end']])al.append(v4Btn(label,()=>v4Align(axis,which),locked));if(items.length>1)return;
  v4Field(geo,'Nome da camada','name',l.name,'text',{maxLength:70,disabled:l.locked});
  if(['image','video'].includes(l.type)){const m=v4Section(p,'Imagem / vídeo');m.append(v4Btn('Substituir mídia',()=>v4Library(true),l.locked));v4Framing(m,l);v4Field(m,'Zoom (%)','zoom',l.zoom,'number',{min:100,max:400,step:1,disabled:l.locked});const crop=v4Btn(v4Crop?'Concluir ajuste':'Reposicionar no quadro',()=>{v4Crop=!v4Crop;v4Refresh()},l.locked);crop.setAttribute('aria-pressed',String(v4Crop));m.append(crop)}
- if(l.type==='text'||l.type==='button'){const t=v4Section(p,'Tipografia');v4Field(t,'Texto','text',l.text,'textarea',{disabled:l.locked});v4Field(t,'Fonte','font',l.font,'select',{values:v4Fonts,disabled:l.locked});v4TextSize(t,l);v4Field(t,'Peso','weight',l.weight,'select',{values:[400,500,600,700,900],disabled:l.locked,change:v=>v4Change('weight',Number(v))});v4TextAlignment(t,l);v4Field(t,'Cor do texto','color',l.color,'color',{disabled:l.locked});v4Field(t,'Espaçamento','tracking',l.tracking,'number',{min:-.12,max:.3,step:.01,disabled:l.locked});t.append(v4Btn(l.italic?'Remover itálico':'Itálico',()=>v4Change('italic',!l.italic),l.locked))}
+ if(l.type==='text'||l.type==='button'){studioStyleChoices(p,l);const t=v4Section(p,'Texto e tipografia');t.append(v4Btn('Digitar na caixa',()=>studioOpenText(l),l.locked));v4Field(t,'Fonte','font',l.font,'select',{values:v4Fonts,disabled:l.locked});v4TextSize(t,l);v4Field(t,'Peso','weight',l.weight,'select',{values:[400,500,600,700,900],disabled:l.locked,change:v=>v4Change('weight',Number(v))});v4TextAlignment(t,l);v4Field(t,'Cor do texto','color',l.color,'color',{disabled:l.locked});v4Field(t,'Espaçamento','tracking',l.tracking,'number',{min:-.12,max:.3,step:.01,disabled:l.locked});t.append(v4Btn(l.italic?'Remover itálico':'Itálico',()=>v4Change('italic',!l.italic),l.locked))}
  if(l.type==='button'){const t=v4Section(p,'Ação do botão');v4Field(t,'Destino','destination',l.destination,'select',{values:[['next','Próximo capítulo'],['chapter','Capítulo específico'],['link','Link externo']],disabled:l.locked});if(l.destination==='chapter')v4Field(t,'Capítulo','target',l.target,'select',{values:project().chapters.map((c,i)=>[i,c.name]),disabled:l.locked,change:v=>v4Change('target',Number(v))});if(l.destination==='link')v4Field(t,'Endereço','link',l.link,'url',{disabled:l.locked})}
  const mask=v4Section(p,'Formato da camada',false);v4Field(mask,'Formato','mask',l.mask,'select',{values:[['rectangle','Retângulo'],['rounded','Arredondado'],['circle','Elipse'],['arch','Arco'],['triangle','Triângulo'],['diagonal','Diagonal'],...(l.mask==='custom'?[['custom','Recorte anterior (preservado)']]:[])],disabled:l.locked});if(l.mask==='rounded')v4Field(mask,'Raio (%)','radius',l.radius,'number',{min:0,max:50,disabled:l.locked});if(l.mask==='custom')mask.append(v4Node('p','subtle','Recorte de uma versão anterior. Escolha outro formato apenas se quiser substituí-lo.'));
  const fx=v4Section(p,'Aparência e efeitos',false);if(l.type==='shape'||l.type==='button')v4Field(fx,'Preenchimento','fill',l.fill,'color',{disabled:l.locked});for(const [k,n,min,max,step] of [['opacity','Opacidade (%)',0,100,1],['shadow','Sombra (%)',0,100,1],['blur','Desfoque',0,3,.1],['border','Espessura da borda',0,3,.1]])v4Field(fx,n,k,l[k],'number',{min,max,step,disabled:l.locked});v4Field(fx,'Cor da borda','borderColor',l.borderColor,'color',{disabled:l.locked});if(l.blend!=='normal'){fx.append(v4Node('p','subtle','Mesclagem de versão anterior preservada.'));fx.append(v4Btn('Restaurar mesclagem normal',()=>v4Change('blend','normal'),l.locked))}p.append(geo.parentElement,settings.parentElement);for(const section of p.querySelectorAll('details.v4-section')){const title=section.querySelector('summary').textContent;if(sections.has(title))section.open=sections.get(title)}}
@@ -1174,7 +1348,7 @@ $('skinChoice').onchange=()=>{setReviewSkin(uxModern?'workbench':'');$('skinSwit
 setReviewSkin(uxModern?'workbench':'');
 if(uxModern)uxSetup();
 v4Setup();
-if(uxModern)setupStudioPanelControls();
+if(uxModern){setupStudioPanelControls();studioResponsiveControls()}
 render();
 if(new URLSearchParams(location.search).get('demo')==='refugio')loadDemo();else if(new URLSearchParams(location.search).get('demo')==='vesper')loadVesper();else if(new URLSearchParams(location.search).get('demo')==='vita')loadVita();else if(new URLSearchParams(location.search).get('demo')==='singler')loadSingler();
 if(innerWidth>900&&(uxParams.get('gallery')==='projects'||(uxModern&&!uxParams.has('demo')&&!uxParams.has('refine')&&!uxParams.has('editor')&&!uxParams.has('skin'))))$('openProjectGallery').click();
