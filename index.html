@@ -832,7 +832,7 @@ function uxSetup(){
  for(const el of [...media.children])if(el.matches('hr,.section-label,p.subtle')&&el.id!=='uxMediaSettings')el.classList.add('ux-media-legacy');
  const mapLabel=uxLabel('map');uxWrapDetails(media,'Ilustração da história (opcional)',[mapLabel]);
  const buttonPane=document.querySelector('[data-pane=buttons]'),styleStart=$('buttonStyles').previousElementSibling,positionStart=uxLabel('buttonPosition').previousElementSibling.previousElementSibling;
- const styleNodes=uxGroupBetween(buttonPane,styleStart,positionStart);if(styleNodes.length)uxWrapDetails(buttonPane,'Aparência · todos os capítulos',styleNodes);
+ const styleNodes=uxGroupBetween(buttonPane,styleStart,positionStart);if(styleNodes.length)uxWrapDetails(buttonPane,'Aparência · todos os capítulos',styleNodes,true);
  const positionNodes=uxGroupBetween(buttonPane,positionStart,null);if(positionNodes.length)uxWrapDetails(buttonPane,'Posição · este capítulo',positionNodes,true);
  for(const id of ['dragToggle','moveElements']){$(id).hidden=true;const p=$(id).nextElementSibling;if(p?.classList.contains('subtle'))p.hidden=true}
  const layout=document.querySelector('[data-pane=layout]');const posStart=uxLabel('moveElement').previousElementSibling,brandStart=uxLabel('logoFile').previousElementSibling;
@@ -1168,7 +1168,7 @@ const studioButtonStyles=[
 ];
 function studioStyleChoices(parent,layer){
  const isText=layer.type==='text';
- const details=v4Node('details','v4-section');
+ const details=v4Node('details','v4-section');details.open=!isText;
  details.append(v4Node('summary','',isText?'Modelos de título':'Modelos de botão'));
  const grid=v4Node('div','studio-style-grid');
  const options=isText?studioTitleStyles.map(([name,font,weight,size,tracking])=>[name,{font,weight,size,tracking,italic:false}]):studioButtonStyles;
@@ -1586,8 +1586,8 @@ function unifiedNativePresets(){
  pane.prepend(choices.parentElement);
  const allowed=new Set(['solid','outline','pill','rounded','glass','quiet']);
  const grid=$('buttonStyles');
- for(const b of grid.querySelectorAll('[data-value]'))if(!allowed.has(b.dataset.value))b.hidden=true;
- const label=grid.previousElementSibling?.querySelector('.library-count');if(label)label.textContent='6 estilos';
+ for(const b of grid.querySelectorAll('[data-value]')){if(!allowed.has(b.dataset.value))b.hidden=true;else b.lastElementChild.textContent={solid:'Sólido',outline:'Contorno',pill:'Cápsula',rounded:'Editorial',glass:'Noturno',quiet:'Contraste'}[b.dataset.value]}
+ const label=document.querySelector('[data-pane=buttons] .library-count');if(label)label.textContent='6 estilos';
 }
 function setupStudioPanelControls(){
  const root=document.documentElement;
