@@ -22,6 +22,15 @@ try {
  const hidden=async sel=>page.locator(sel).first().waitFor({state:'hidden',timeout:10000});
  const data=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
  const active=async()=>{const d=await data();return d.projects[d.active]};
+ const drag=async(sel,dx,dy,rx=.5,ry=.5)=>{
+  const target=page.locator(sel).first();await target.scrollIntoViewIfNeeded();
+  const b=await target.boundingBox();assert(b&&b.width>0&&b.height>0,sel);
+  await page.mouse.move(b.x+b.width*rx,b.y+b.height*ry);await page.mouse.down();
+  await page.mouse.move(b.x+b.width*rx+dx,b.y+b.height*ry+dy,{steps:8});await page.mouse.up();
+ };
+ const currentChapter=async()=> (await active()).chapters[0];
+ const layer=async id=>(await currentChapter()).composition.layers.find(l=>l.id===id);
+ const keyPress=async k=>{await page.locator('#preview').focus();await page.keyboard.press(k)};
  const tab=async(name,compat=false)=>{
   await visible('.inspector-tabs');
   await click('.inspector-tabs [data-tab="'+name+'"]');
@@ -52,7 +61,7 @@ try {
   await out.setContent(html);
   await out.locator('.scene').first().waitFor({state:'visible',timeout:15000});
   if(composed)await out.locator('.scene[data-composer] .v4-artboard').first().waitFor({state:'visible'});
-  else if(needle==='Teste Aurora 4.3'){assert.equal(await out.locator('.scene h1').first().evaluate(e=>getComputedStyle(e).color),'rgb(234, 179, 8)');assert.equal(await out.locator('.scene').first().evaluate(e=>e.style.getPropertyValue('--studio-bg')),'#0b1f16');}
+  else if(needle==='Teste Aurora 4.3'){assert.equal(await out.locator('.scene h1').first().evaluate(e=>getComputedStyle(e).color),'rgb(234, 179, 8)');assert.equal(await out.locator('.scene').first().evaluate(e=>e.style.getPropertyValue('--studio-bg')),'#0b1f16');assert((await out.locator('.scene .v45-overlay .v4-words').allTextContents()).includes('Texto editável 4.5'));assert((await out.locator('.scene video.art').first().getAttribute('data-src')).startsWith('data:video/mp4;base64,'));assert.notEqual(await out.locator('.scene h1').first().evaluate(e=>e.style.translate),'');}
   await out.waitForTimeout(400);assert.deepEqual(outputErrors,[]);await out.close();
  };
  await page.goto(base);await visible('#projectGallery[open]');await visible('.fg-card');
@@ -74,6 +83,43 @@ try {
  await page.locator('#editor-target').selectOption('text');
  await page.locator('#editor-text').fill('Descrição de regressão');
  await tab('design');await page.locator('#headline').click();assert.equal(await page.locator('#editor-target').inputValue(),'title');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');assert.equal(await page.locator('.studio-text-inline:visible').count(),0);
+ await drag('#headline',45,24);
+ assert((await currentChapter()).nativeEdits.title.x>0,'native title dragged');
+ await keyPress('Delete');assert.equal((await currentChapter()).nativeEdits.title.hidden,true);
+ await keyPress('Control+z');assert(!(await currentChapter()).nativeEdits?.title?.hidden);
+ await keyPress('Control+y');assert.equal((await currentChapter()).nativeEdits.title.hidden,true);
+ await keyPress('Control+z');assert(!(await currentChapter()).nativeEdits?.title?.hidden);
+ await tab('content');assert.equal(await page.locator('#studioAddText').count(),1);
+ assert.equal(await page.locator('.studio-text-standard').count(),3);
+ assert.equal(await page.locator('.studio-text-model').count(),16);
+ await page.locator('.studio-text-search').fill('Perfume');assert.equal(await page.locator('.studio-text-model:visible').count(),1);
+ await page.locator('.studio-text-search').fill('');
+ await click('#studioAddText');
+ const singleId=(await currentChapter()).composition.layers.at(-1).id;
+ assert.equal((await currentChapter()).composition.enabled,false);
+ assert.equal((await currentChapter()).composition.overlay,true);
+ await page.locator('#editor-text').fill('Texto editável 4.5');
+ assert.equal((await layer(singleId)).text,'Texto editável 4.5');
+ const orig=await layer(singleId);
+ await drag('#v4Stage [data-layer-id="'+singleId+'"]',30,18);
+ assert((await layer(singleId)).x>orig.x);
+ await visible('#studioSelectionBox');
+ const preResize=await layer(singleId);
+ await drag('#studioSelectionBox [data-object-handle=se]',24,12);
+ assert((await layer(singleId)).w>preResize.w);
+ await keyPress('ArrowRight');assert((await layer(singleId)).x>preResize.x);
+ await keyPress('Control+d');const copy=(await currentChapter()).composition.layers.at(-1);
+ assert.notEqual(copy.id,singleId);assert.equal(copy.text,'Texto editável 4.5');
+ await keyPress('Delete');assert(!(await layer(copy.id)));
+ await keyPress('Control+z');assert(await layer(copy.id));
+ await keyPress('Control+y');assert(!(await layer(copy.id)));
+ await tab('content');await click('[data-text-model=Perfume]');
+ const models=(await currentChapter()).composition.layers;
+ assert(models.some(l=>l.text==='L’ESSENCE'));assert(models.some(l=>l.text==='EAU DE PARFUM'));
+ assert.equal((await currentChapter()).title,'Teste Aurora 4.3');
+ await page.locator('#editor-text').fill('Perfume QA editável');
+ await page.keyboard.press('Delete');assert.equal((await currentChapter()).composition.layers.length,models.length);
+ console.log('PASS arraste nativo, inserção, 16 modelos editáveis, pesquisa, redimensionar, Delete, duplicar, setas e undo/redo');
  await tab('design');await page.locator('#editor-background').evaluate(el=>{el.value='#0b1f16';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].designOverrides.bgColor,'#0b1f16');
  assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');
@@ -85,6 +131,18 @@ try {
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==','base64');
  await page.locator('#imageFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].image.startsWith('data:image/'),null,{timeout:10000});
+ await visible('#media img');
+ await drag('#media img',-20,18,.9,.1);
+ assert((await currentChapter()).nativeEdits.image.x<0);
+ await keyPress('Delete');assert.equal((await currentChapter()).image,'');await keyPress('Control+z');assert((await currentChapter()).image.startsWith('data:image/'));
+ await tab('media');
+ const mp4=Buffer.from('AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMxbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAAZAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlx0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAAZAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAACAAAAAgAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAGQAAAAAAABAAAAAAHUbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAEABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABf21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAT9zdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAACAAIABIAAAASAAAAAAAAAABFUxhdmM2MS4xOS4xMDEgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAK/+EAGGdkAAqs2UlsBEAAAAMAQAAAAwKDxIllgAEABmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAA5CAAAAAAAAAAYc3R0cwAAAAAAAAABAAAAAgAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAAs0AAAANAAAAFHN0Y28AAAAAAAAAAQAAA2EAAABhdWR0YQAAAFltZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAACxpbHN0AAAAJKl0b28AAAAcZGF0YQAAAAEAAAAATGF2ZjYxLjcuMTAzAAAACGZyZWUAAALibWRhdAAAAq0GBf//qdxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMTMgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj01IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAGGWIhAAQ//7mwPmWWFot8/VxVslsc+7vgQAAAAlBmiFsQ//+q4A=','base64');
+ await page.locator('#videoFile').setInputFiles({name:'qa.mp4',mimeType:'video/mp4',buffer:mp4});
+ await page.waitForFunction(()=>{const d=JSON.parse(localStorage.getItem('aurora-studio-v1'));return d.projects[d.active].chapters[0].video.startsWith('studio-video:')},{},{timeout:15000});
+ await visible('#media video');await page.waitForFunction(()=>document.querySelector('#media video')?.videoWidth>0);
+ await drag('#media video',-20,18,.9,.1);assert((await currentChapter()).nativeEdits.video.x<0);
+ await keyPress('Delete');assert.equal((await currentChapter()).video,'');await keyPress('Control+z');assert((await currentChapter()).video.startsWith('studio-video:'));
+ console.log('PASS imagem e MP4 nativos: upload, movimento, Delete e restauração');
  await showProjects();await click('#add');assert(!(await active()).chapters[1].composition?.enabled);await allTabs(false);
  await page.reload();await visible('#projectGallery[open]');await click('#fgClose');
  assert.equal((await active()).chapters[0].title,'Teste Aurora 4.3');
@@ -108,6 +166,14 @@ try {
  const before=(await active()).chapters[0].composition;
  await allTabs(true);
  assert.deepEqual((await active()).chapters[0].composition,before);
+ await drag('#v4Stage [data-layer-id=qa-image]',-30,15);
+ assert((await layer('qa-image')).x<before.layers[0].x);
+ await keyPress('Control+z');assert.deepEqual(await layer('qa-image'),before.layers[0]);
+ await drag('#v4Stage [data-layer-id=qa-button]',30,-15);
+ assert((await layer('qa-button')).x>before.layers[2].x);
+ await keyPress('Delete');assert(!(await layer('qa-button')));
+ await keyPress('Control+z');assert(await layer('qa-button'));
+ console.log('PASS objetos em composições antigas: imagem, botão, Delete e desfazer');
  await tab('design',true);await page.locator('#v4Stage [data-layer-id=qa-text]').click();assert.equal(await page.locator('#editor-target').inputValue(),'qa-text');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');
  await page.locator('#editor-text').fill('Texto QA atualizado');
  await page.locator('#editor-font').selectOption('Georgia');
@@ -136,8 +202,13 @@ try {
  assert.equal(await page.locator('#studioToolRail').evaluate(e=>getComputedStyle(e).flexDirection),'row');
  await tab('content',true);await tab('media',true);await showProjects();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
- await tab('content',true);
+ await tab('content',true);assert.equal(await page.locator('.studio-text-model').count(),16);
  console.log('PASS navegação mobile e ausência de modo clássico');
+ const cdp=await ctx.newCDPSession(page);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ await page.locator('#v4Stage [data-layer-id=qa-text]').scrollIntoViewIfNeeded();
+ const touchBox=await page.locator('#v4Stage [data-layer-id=qa-text]').boundingBox();const x=touchBox.x+touchBox.width/2,y=touchBox.y+touchBox.height/2;const beforeTouch=await layer('qa-text');
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+20,y:y+10}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert((await layer('qa-text')).x>beforeTouch.x);console.log('PASS movimento por toque em viewport mobile');
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
 } finally {await browser?.close();server.kill()}
