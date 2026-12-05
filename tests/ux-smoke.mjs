@@ -63,6 +63,7 @@ try {
  assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');
  await page.locator('#editor-target').selectOption('text');
  await page.locator('#editor-text').fill('Descrição de regressão');
+ await tab('design');await page.locator('#headline').click();assert.equal(await page.locator('#editor-target').inputValue(),'title');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');assert.equal(await page.locator('.studio-text-inline:visible').count(),0);
  await tab('design');await page.locator('#editor-background').evaluate(el=>{el.value='#0b1f16';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].designOverrides.bgColor,'#0b1f16');
  assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');
@@ -97,6 +98,7 @@ try {
  const before=(await active()).chapters[0].composition;
  await allTabs(true);
  assert.deepEqual((await active()).chapters[0].composition,before);
+ await tab('design',true);await page.locator('#v4Stage [data-layer-id=qa-text]').click();assert.equal(await page.locator('#editor-target').inputValue(),'qa-text');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');
  await page.locator('#editor-text').fill('Texto QA atualizado');
  await page.locator('#editor-font').selectOption('Georgia');
  await page.locator('#editor-color').evaluate(el=>{el.value='#eab308';el.dispatchEvent(new Event('change',{bubbles:true}))});
@@ -115,6 +117,9 @@ try {
  await click('#chapters .chapter-card:first-child');await allTabs(true);
  assert.deepEqual((await active()).chapters[0].composition.layers[0],before.layers[0]);
  console.log('PASS projeto antigo, seis categorias, conteúdo editável, geometria original e capítulos mistos');
+ const oldIndex=(await data()).active;
+ for(const i of [0,oldIndex,1,oldIndex]){await page.locator('#projects').selectOption(String(i));await allTabs(i===oldIndex)}
+ console.log('PASS troca de projetos no mesmo navegador, sem painel alternativo');
  await page.goto(base+'?editor=1&ux=classic');await allTabs(true);
  await page.setViewportSize({width:390,height:844});await visible('.studio-panel-toggle');
  await click('.studio-panel-toggle');await visible('.inspector-tabs');
