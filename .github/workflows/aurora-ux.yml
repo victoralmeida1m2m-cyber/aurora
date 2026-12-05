@@ -1,7 +1,7 @@
 name: Aurora Studio UX smoke tests
 on:
   push:
-    branches: [aurora-studio, 'fix/editor-painel-unico']
+    branches: [aurora-studio, 'fix/barra-lateral-ferramentas']
     paths:
       - 'index.html'
       - 'studio-*.css'
