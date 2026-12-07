@@ -271,7 +271,7 @@ try {
  await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#v4Panel').getByRole('button',{name:'Reproduzir animação',exact:true}).click();
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.locator('#studio46Chapters').getByRole('button',{name:'+ Capítulo',exact:true}).click();assert.equal((await active()).chapters.length,2);
- await page.locator('#studio46Chapters .studio46-chapter').first().click();await tab('buttons',true);
+ await page.locator('#studio46Chapters .studio46-chapter').first().click();await click('.inspector-tabs [data-tab=buttons]');await visible('#v4Panel');assert.equal(await page.locator('#editor-target').count(),0);
  await page.locator('#v4Panel').getByRole('button',{name:'+ Adicionar botão',exact:true}).click();
  const navId=(await currentChapter()).composition.layers.at(-1).id;
  await page.locator('#editor-destination').selectOption('chapter');await page.locator('#editor-chapter').selectOption('1');
