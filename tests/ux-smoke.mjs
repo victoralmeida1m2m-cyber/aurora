@@ -71,7 +71,7 @@ try {
  const rail=await page.locator('#studioToolRail').boundingBox(),inspector=await page.locator('#studioEditPanel').boundingBox(),canvas=await page.locator('.canvas').boundingBox();
  assert(rail.x+rail.width<=inspector.x+2&&inspector.x+inspector.width<=canvas.x+2);
  assert(rail.height>rail.width*4);
- await click('#studioRailModels');await visible('#templateDialog[open]');assert((await page.locator('#templateList').textContent()).includes('Creative Archive'));assert((await page.locator('#templateList').textContent()).includes('Maison / Édition'));await click('#closeTemplates');await visible('#studio46Context');await visible('#studio46Chapters');
+ await click('#studioRailModels');await visible('#templateDialog[open]');assert((await page.locator('#templateList').textContent()).includes('Creative Archive'));assert((await page.locator('#templateList').textContent()).includes('Maison Élégance'));await click('#closeTemplates');await visible('#studio46Context');await visible('#studio46Chapters');
  await click('.studio-close-panel');await hidden('#studioEditPanel');await visible('#studioToolRail');await tab('content');
  assert.equal(await page.locator('.studio-edit-actions:visible').count(),0);
  console.log('PASS barra vertical, modelos, painel contextual e fechamento');
