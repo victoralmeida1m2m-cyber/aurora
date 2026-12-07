@@ -127,7 +127,7 @@ try {
  assert.equal((await active()).chapters[0].buttonLayout.action.label,'Continuar QA');
  await page.locator('#v4Panel .studio-style-grid button').first().click();await page.locator('#v4Panel').getByRole('button',{name:'+ Adicionar botão',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='button'));await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Círculo',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='shape'));await tab('media');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==','base64');
- const chooserPromise=page.waitForEvent('filechooser');await page.locator('#v4Panel').getByRole('button',{name:'+ Imagem livre',exact:true}).click();const chooser=await chooserPromise;await chooser.setFiles({name:'livre.png',mimeType:'image/png',buffer:png});await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].composition.layers.some(l=>l.type==='image'));await page.locator('#editor-filter-saturation').evaluate(e=>{e.value='0';e.dispatchEvent(new Event('change',{bubbles:true}))});assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').mediaFilter.saturation,0);await page.locator('#editor-target').selectOption('image');await page.locator('#imageFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
+ const chooserPromise=page.waitForEvent('filechooser');await page.locator('#v4Panel').getByRole('button',{name:'+ Imagem livre',exact:true}).click();const chooser=await chooserPromise;await chooser.setFiles({name:'livre.png',mimeType:'image/png',buffer:png});await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].composition.layers.some(l=>l.type==='image'));await page.locator('#v4Panel').getByRole('button',{name:'Cinema',exact:true}).click();await page.locator('#v4Panel').getByRole('button',{name:'P&B',exact:true}).click();assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').mediaFilter.saturation,0);assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').mediaFilter.warmth,0);await page.locator('#editor-fit').selectOption('fill');assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').fit,'fill');await page.locator('#editor-target').selectOption('image');await page.locator('#imageFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].image.startsWith('data:image/'),null,{timeout:10000});
  await visible('#media img');
  await drag('#media img',-20,18,.9,.1);
@@ -244,6 +244,24 @@ try {
  assert.equal(await pdfPage.locator('.scene[data-composer] .v4-layer[data-type=shape]').count(),2);assert((await pdfPage.locator('.v4-artboard').evaluate(e=>e.style.background)).includes('radial-gradient'));
  const pdf=await pdfPage.pdf({preferCSSPageSize:true,printBackground:true});assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert(pdf.length>1000);await pdfPage.close();
  console.log('PASS tela vazia, agrupamento e movimento conjunto, copiar estilo, marca, zoom, prévia real, ZIP íntegro e PDF');
+ // Full backup round trip with new properties, mobile geometry and archived MP4.
+ const pBefore=await active();
+ await page.evaluate(()=>{const p=project(),c=current();p.design.desktopFocusY=73;p.design.headingWeight=900;c.buttonLayout.action.mobile={mode:'free',x:31,y:69};c.designOverrides={...c.designOverrides,headingWeight:900};save()});
+ const raw=await page.evaluate(()=>JSON.parse(JSON.stringify(project())));
+ const event=page.waitForEvent('download');await page.evaluate(()=>$('backupProject').click());const backup=await event;assert.match(backup.suggestedFilename(),/\.aurora$/);
+ const backupBody=JSON.parse(await readFile(await backup.path(),'utf8'));assert.equal(backupBody.project.design.desktopFocusY,73);
+ await page.locator('#backupFile').setInputFiles(await backup.path());
+ await page.waitForFunction(id=>project().id!==id,raw.id);
+ const imported=await active();assert.equal(imported.design.desktopFocusY,73);assert.equal(imported.design.headingWeight,900);assert.equal(imported.chapters[0].designOverrides.headingWeight,900);assert.equal(imported.chapters[0].buttonLayout.action.mobile.x,31);assert.deepEqual(imported.chapters[0].composition,raw.chapters[0].composition);assert.deepEqual(imported.brandColors,raw.brandColors);assert.deepEqual(imported.chapters[0].backgroundStyle,raw.chapters[0].backgroundStyle);
+ // Reject a malformed backup, keeping current project intact.
+ const countBefore=(await data()).projects.length;
+ await page.locator('#backupFile').setInputFiles({name:'invalid.aurora',mimeType:'application/json',buffer:Buffer.from('{"format":"aurora-studio","version":1,"project":{},"videos":[]}')});
+ await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Não foi possível importar'));
+ assert.equal((await data()).projects.length,countBefore);
+ await tab('layout');await page.locator('#editor-target').selectOption(one);
+ await page.locator('#v4Panel').getByRole('button',{name:'↔',exact:true}).click();const aligned=await layer(one);assert(Math.abs(aligned.x+aligned.w/2-50)<1);
+ console.log('PASS backup e importação preservam estilos, foco, marca, geometria; rejeição de backup inválido e alinhamento');
+
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
 } finally {await browser?.close();server.kill()}
