@@ -1621,7 +1621,7 @@ function editorMedia(panel){
 function editorBackground(panel){
  const box=editorSection(panel,'Fundo do capítulo','Altera apenas a cor de fundo, sem modificar textos ou botões.');
  const d={...ensure(project()).design,...editorOverrides(current().designOverrides)};
- editorField(box,'Cor de fundo','background',v4Active()?v4Doc().background:d.bgColor,'color',{change:v=>editorWrite(()=>{const c=current();if(c.backgroundStyle)delete c.backgroundStyle.transparent;if(v4Active())v4Doc().background=v;else c.designOverrides={...editorOverrides(c.designOverrides),bgColor:v}},true)});studio46Background(panel);
+ editorField(box,'Cor de fundo','background',v4Active()?v4Doc().background:d.bgColor,'color',{change:v=>editorWrite(()=>{const c=current();c.backgroundStyle=studio46NormalizeBackground({...c.backgroundStyle,transparent:false,preset:'',clean:true});if(v4Active())v4Doc().background=v;else c.designOverrides={...editorOverrides(c.designOverrides),bgColor:v}},true)});studio46Background(panel);
 }
 function editorLayout(panel){
  const box=editorSection(panel,'Posicionamento','Escolha um elemento e ajuste sua posição.');
