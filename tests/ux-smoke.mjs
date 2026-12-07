@@ -245,13 +245,12 @@ try {
  const pdf=await pdfPage.pdf({preferCSSPageSize:true,printBackground:true});assert.equal(pdf.subarray(0,5).toString(),'%PDF-');assert(pdf.length>1000);await pdfPage.close();
  console.log('PASS tela vazia, agrupamento e movimento conjunto, copiar estilo, marca, zoom, prévia real, ZIP íntegro e PDF');
  // Full backup round trip with new properties, mobile geometry and archived MP4.
- const pBefore=await active();
- await page.evaluate(()=>{const p=project(),c=current();p.design.desktopFocusY=73;p.design.headingWeight=900;c.buttonLayout.action.mobile={mode:'free',x:31,y:69};c.designOverrides={...c.designOverrides,headingWeight:900};save()});
- const raw=await page.evaluate(()=>JSON.parse(JSON.stringify(project())));
- const event=page.waitForEvent('download');await page.evaluate(()=>$('backupProject').click());const backup=await event;assert.match(backup.suggestedFilename(),/\.aurora$/);
+ await page.evaluate(k=>{const d=JSON.parse(localStorage.getItem(k)),p=d.projects[d.active],c=p.chapters[0];p.design.desktopFocusY=73;p.design.headingWeight=900;c.buttonLayout.action.mobile={mode:'free',x:31,y:69};c.designOverrides={...c.designOverrides,headingWeight:900};localStorage.setItem(k,JSON.stringify(d))},key);await page.goto(base+'?editor=1');await visible('#v4Stage');
+ const raw=await active();
+ const event=page.waitForEvent('download');await page.locator('#backupProject').evaluate(e=>e.click());const backup=await event;assert.match(backup.suggestedFilename(),/\.aurora$/);
  const backupBody=JSON.parse(await readFile(await backup.path(),'utf8'));assert.equal(backupBody.project.design.desktopFocusY,73);
  await page.locator('#backupFile').setInputFiles(await backup.path());
- await page.waitForFunction(id=>project().id!==id,raw.id);
+ await page.waitForFunction(({id,key})=>{const d=JSON.parse(localStorage.getItem(key));return d.projects[d.active].id!==id},{id:raw.id,key});
  const imported=await active();assert.equal(imported.design.desktopFocusY,73);assert.equal(imported.design.headingWeight,900);assert.equal(imported.chapters[0].designOverrides.headingWeight,900);assert.equal(imported.chapters[0].buttonLayout.action.mobile.x,31);assert.deepEqual(imported.chapters[0].composition,raw.chapters[0].composition);assert.deepEqual(imported.brandColors,raw.brandColors);assert.deepEqual(imported.chapters[0].backgroundStyle,raw.chapters[0].backgroundStyle);
  // Reject a malformed backup, keeping current project intact.
  const countBefore=(await data()).projects.length;
