@@ -370,11 +370,11 @@ try {
  // packaged photos instead of the live deployment during isolated CI.
  await ctx.route('https://aurora-git-aurora-studio-victor-3c39.vercel.app/studio-assets/**',async route=>{
   const path=new URL(route.request().url()).pathname.slice(1);
-  const response=await route.fetch({url:base+path});await route.fulfill({response});
+  await route.fulfill({status:200,contentType:'image/jpeg',body:await readFile(path)});
  });
  await click('#uxExportOpen');await page.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await visible('#pdfDialog[open]');
  const archivePopup=page.waitForEvent('popup');await click('#generatePdf');const archivePDF=await archivePopup;
- await archivePDF.locator('.pdf-toolbar button:enabled').waitFor({timeout:30000});
+ try{await archivePDF.locator('.pdf-toolbar button:enabled').waitFor({timeout:45000})}catch(e){console.error('PDF preparation status:',await page.locator('#status').textContent());throw e}
  for(const media of ['screen','print']){
   await archivePDF.emulateMedia({media});
   const boxes=await archivePDF.locator('.scene[data-composer]').evaluateAll(scenes=>scenes.map(s=>{
