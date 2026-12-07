@@ -477,6 +477,30 @@ try {
  const afterNav48=await active();assert.equal(afterNav48.chapters[afterNav48.chapters[0].composition.layers.find(l=>l.type==='button').target].name,target48);
  console.log('PASS 4.8 destinos dos botões após reordenar capítulos');
 
+
+ // Shift selection with native and freely positioned objects on the same chapter.
+ await page.locator('#new').evaluate(e=>e.click());await visible('#headline');
+ await page.locator('#headline').click();await page.locator('#description').click({modifiers:['Shift']});
+ assert.equal(await page.locator('#studioSelectionBox').getAttribute('data-selection-count'),'2');
+ assert.equal(await page.locator('#preview .studio46-native-selected').count(),2);
+ await page.locator('#description').click({modifiers:['Shift']});assert.equal(await page.locator('#studioSelectionBox').getAttribute('data-selection-count'),'1');
+ await page.locator('#description').click({modifiers:['Shift']});await keyPress('Control+g');
+ let mixed=await currentChapter();assert(mixed.nativeEdits.title.group);assert.equal(mixed.nativeEdits.title.group,mixed.nativeEdits.text.group);
+ const nx=mixed.nativeEdits.title.x,ny=mixed.nativeEdits.text.x;
+ await keyPress('ArrowRight');mixed=await currentChapter();assert(mixed.nativeEdits.title.x>nx&&mixed.nativeEdits.text.x>ny);
+ await page.reload();await visible('#headline');await page.locator('#headline').click();assert.equal(await page.locator('#studioSelectionBox').getAttribute('data-selection-count'),'2');
+ await keyPress('Control+Shift+g');mixed=await currentChapter();assert(!mixed.nativeEdits.title.group&&!mixed.nativeEdits.text.group);
+ await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
+ const free=(await currentChapter()).composition.layers.at(-1).id;
+ await page.locator('#headline').click();await page.locator('#v4Stage [data-layer-id="'+free+'"]').click({modifiers:['Shift']});
+ await page.locator('#studio46Context').getByRole('button',{name:'Agrupar (2)',exact:true}).click();
+ mixed=await currentChapter();assert.equal(mixed.nativeEdits.title.group,mixed.composition.layers.find(l=>l.id===free).group);
+ const oldNative=mixed.nativeEdits.title.x,oldFree=(await layer(free)).x;
+ await keyPress('ArrowRight');assert((await currentChapter()).nativeEdits.title.x>oldNative);assert((await layer(free)).x>oldFree);
+ await page.locator('#studio46Context').getByRole('button',{name:'Desagrupar',exact:true}).click();assert(!(await layer(free)).group);
+ await keyPress('Escape');assert(await page.locator('#studioSelectionBox').isHidden());
+ console.log('PASS 4.8.1 Shift selection, toggle, native and mixed grouping, keyboard movement, reload and ungroup');
+
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
 } finally {await browser?.close();server.kill()}
