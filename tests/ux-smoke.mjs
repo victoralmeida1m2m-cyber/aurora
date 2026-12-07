@@ -365,6 +365,51 @@ try {
  assert.equal(await page.frameLocator('.studio-preview-dialog iframe').locator('.scene[data-composer]').count(),3);
  await page.locator('.studio-preview-dialog').getByRole('button',{name:'Voltar à edição'}).click();
  await exportCheck('PORTFOLIO',true);
+
+ // Print the actual three-page Creative Archive model. Use local copies of its
+ // packaged photos instead of the live deployment during isolated CI.
+ await ctx.route('https://aurora-git-aurora-studio-victor-3c39.vercel.app/studio-assets/**',async route=>{
+  const path=new URL(route.request().url()).pathname.slice(1);
+  const response=await route.fetch({url:base+path});await route.fulfill({response});
+ });
+ await click('#uxExportOpen');await page.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await visible('#pdfDialog[open]');
+ const archivePopup=page.waitForEvent('popup');await click('#generatePdf');const archivePDF=await archivePopup;
+ await archivePDF.locator('.pdf-toolbar button:enabled').waitFor({timeout:30000});
+ for(const media of ['screen','print']){
+  await archivePDF.emulateMedia({media});
+  const boxes=await archivePDF.locator('.scene[data-composer]').evaluateAll(scenes=>scenes.map(s=>{
+   const r=s.getBoundingClientRect(),a=s.querySelector('.v4-artboard'),b=a.getBoundingClientRect();
+   return {scene:[r.width,r.height],art:[b.width,b.height],offset:[b.left-r.left,b.top-r.top],transform:getComputedStyle(a).transform,children:s.children.length};
+  }));
+  assert.equal(boxes.length,3);
+  for(const b of boxes){assert.deepEqual(b.scene,[1280,720]);assert.deepEqual(b.art,[1280,720]);assert.deepEqual(b.offset,[0,0]);assert.equal(b.transform,'none');assert.equal(b.children,1)}
+ }
+ const archivePath='/tmp/aurora-creative-archive-regression.pdf';
+ const archiveBytes=await archivePDF.pdf({path:archivePath,preferCSSPageSize:true,printBackground:true,displayHeaderFooter:false,margin:{top:0,right:0,bottom:0,left:0}});
+ assert.equal(archiveBytes.subarray(0,5).toString(),'%PDF-');
+ const info=execFileSync('pdfinfo',[archivePath],{encoding:'utf8'});
+ assert.match(info,/Pages:\s+3\b/);assert.match(info,/Page size:\s+960 x 540 pts/);
+ // Rasterize the resulting PDF, not merely the HTML. Check the actual paper edges
+ // for background colour on pages 2 and 3. These locations are outside the design's
+ // text and photo objects, so black strips, missing content and page fragmentation fail.
+ const proof=execFileSync('python3',['-c',[
+ 'import subprocess,sys',
+ 'path=sys.argv[1]',
+ 'def sample(page,coords,expected):',
+ '    raw=subprocess.check_output(["pdftoppm","-f",str(page),"-l",str(page),"-r","36","-singlefile",path])',
+ '    magic,dim,maxval,pixels=raw.split(b"\\n",3)',
+ '    assert magic==b"P6" and maxval==b"255"',
+ '    w,h=map(int,dim.split()); assert (w,h)==(480,270),(w,h)',
+ '    for x,y in coords:',
+ '        i=(int(y*h)*w+int(x*w))*3; rgb=tuple(pixels[i:i+3])',
+ '        assert all(abs(a-b)<=12 for a,b in zip(rgb,expected)),(page,x,y,rgb,expected)',
+ 'sample(2,[(.01,.01),(.98,.01),(.01,.98),(.98,.98)],(244,240,232))',
+ 'sample(3,[(.01,.01),(.98,.01),(.01,.98),(.98,.98)],(32,86,164))',
+ 'print("PASS PDF rasterizado: 3 páginas 16:9, cores corretas nas bordas sem faixas pretas")'
+ ].join('\n'),archivePath],{encoding:'utf8'});console.log(proof.trim());
+ await archivePDF.close();
+ console.log('PASS PDF full-bleed: Creative Archive com geometria exata e 3 páginas completas');
+
  for(const name of ['Raw Portfolio','Red Pitch Deck','Monochrome Photo','Form System','Street Motion','Maison Élégance','Nexo Launch','Terra Escape','Pulse Live']){
   await click('#studioRailModels');await visible('#templateDialog[open]');
   await page.locator('#campaignSearch').fill(name);
