@@ -306,7 +306,8 @@ try {
  assert((await palette.locator('[data-color]').count())>=97);
  await color('#234567');assert.equal((await currentChapter()).composition.background,'#234567');
  await page.locator('#studio47Favorite').click();assert((await active()).quickColors.favorites.includes('#234567'));
- await page.locator('#studio47Batch').check();await color('#456789');
+ await page.locator('#studio46Chapters').getByRole('button',{name:'+ Capítulo',exact:true}).click();assert.equal((await active()).chapters.length,2);await page.locator('#studio46Chapters .studio46-chapter').first().click();
+ await page.locator('#studio47Batch').check();await color('#456789');assert.equal((await active()).chapters[1].designOverrides.bgColor,'#456789');assert.equal((await currentChapter()).composition.background,'#456789');
  assert((await active()).quickColors.recent.includes('#456789'));
  await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
  const shape47=(await currentChapter()).composition.layers[0].id;
@@ -316,7 +317,7 @@ try {
  await page.locator('#studio47Opacity').evaluate(e=>{e.value='65';e.dispatchEvent(new Event('change',{bubbles:true}))});assert.equal((await layer(shape47)).opacity,65);
  await setProp('fill');await palette.locator('[data-color=transparent]').click();assert.equal((await layer(shape47)).fill,'transparent');assert.equal((await layer(shape47)).opacity,65);
  await keyPress('Control+z');assert.equal((await layer(shape47)).fill,'#123456');await keyPress('Control+y');assert.equal((await layer(shape47)).fill,'transparent');
- await page.locator('#studio47Property').selectOption('fill');await color('#123456');
+ await page.locator('#v4Stage [data-layer-id="'+shape47+'"]').click();await page.locator('#studio47Property').selectOption('fill');await color('#123456');
  await click('.inspector-tabs [data-tab=content]');await click('#studioAddText');
  const text47=(await currentChapter()).composition.layers.at(-1).id;
  await setProp('color');await color('#deba45');assert.equal((await layer(text47)).color,'#deba45');
@@ -337,6 +338,7 @@ try {
  const zip47=await download('zip');const z47=execFileSync('python3',['-c','import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(z.read("index.html").decode())',await zip47.path()],{encoding:'utf8',maxBuffer:20*1024*1024});assert(z47.includes('#123abc'));
  await click('#uxExportOpen');await page.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await visible('#pdfDialog[open]');
  const p47=page.waitForEvent('popup');await click('#generatePdf');const pdf47=await p47;await pdf47.locator('.pdf-toolbar button:enabled').waitFor({timeout:30000});assert.equal(await pdf47.locator('[data-layer-id="'+button47+'"] .v4-content').evaluate(e=>getComputedStyle(e).color),'rgb(18, 58, 188)');const bytes47=await pdf47.pdf({preferCSSPageSize:true,printBackground:true});assert.equal(bytes47.subarray(0,5).toString(),'%PDF-');await pdf47.close();
+ await page.locator('#studio46Chapters .studio46-chapter').nth(1).click();await page.locator('#headline').click();await color('#abcdef');assert.equal((await active()).chapters[1].designOverrides.titleColor,'#abcdef');await setProp('highlight');await color('#ab2345');assert.equal((await active()).chapters[1].nativeEdits.title.highlight,'#ab2345');
  const q47=(await active()).quickColors;await page.reload();await visible('#studio47Palette');assert.deepEqual((await active()).quickColors,q47);
  const old47=await data();for(const old of before47.projects){const found=old47.projects.find(p=>p.id===old.id);assert(found,'existing project must remain');}
  console.log('PASS 4.7 paleta de 96 cores, fundo, favoritos, recentes, borda, opacidade, transparência, undo/redo, texto, destaque, botão, conta-gotas simulado, prévia, HTML, ZIP, PDF e persistência');
