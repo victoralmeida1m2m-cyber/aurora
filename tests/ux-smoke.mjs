@@ -260,6 +260,38 @@ try {
  await tab('layout');await page.locator('#editor-target').selectOption(one);
  await page.locator('#v4Panel').getByRole('button',{name:'↔',exact:true}).click();const aligned=await layer(one);assert(Math.abs(aligned.x+aligned.w/2-50)<1);
  console.log('PASS backup e importação preservam estilos, foco, marca, geometria; rejeição de backup inválido e alinhamento');
+ // Brand image upload and insertion into free composition.
+ await page.locator('#studio46Tools').getByRole('button',{name:'Marca',exact:true}).click();
+ await page.locator('#logoFile').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:png});
+ await page.waitForFunction(k=>{const d=JSON.parse(localStorage.getItem(k));return d.projects[d.active].logo?.startsWith('data:image/png')},key);
+ await page.locator('dialog[open]').getByRole('button',{name:'Inserir logotipo na arte',exact:true}).click();
+ assert((await currentChapter()).composition.layers.some(l=>l.name==='Logotipo'&&l.src.startsWith('data:image/png')));
+ await tab('motion');await page.locator('#editor-motion').selectOption('slide');assert.equal((await currentChapter()).creative.motion,'slide');
+ await page.locator('#editor-duration').evaluate(e=>{e.value='1.5';e.dispatchEvent(new Event('change',{bubbles:true}))});assert.equal((await currentChapter()).creative.duration,1.5);
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#v4Panel').getByRole('button',{name:'Reproduzir animação',exact:true}).click();
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.locator('#studio46Chapters').getByRole('button',{name:'+ Capítulo',exact:true}).click();assert.equal((await active()).chapters.length,2);
+ await page.locator('#studio46Chapters .studio46-chapter').first().click();await tab('buttons',true);
+ await page.locator('#v4Panel').getByRole('button',{name:'+ Adicionar botão',exact:true}).click();
+ const navId=(await currentChapter()).composition.layers.at(-1).id;
+ await page.locator('#editor-destination').selectOption('chapter');await page.locator('#editor-chapter').selectOption('1');
+ assert.equal((await layer(navId)).target,1);
+ await click('#uxHeaderPreview');await visible('.studio-preview-dialog[open] iframe');const navFrame=page.frameLocator('.studio-preview-dialog iframe');const navLink=navFrame.locator('[data-layer-id="'+navId+'"] a');await navLink.waitFor();assert.equal(await navLink.getAttribute('href'),'#scene-1');await navLink.click();await page.locator('.studio-preview-dialog').getByRole('button',{name:'Voltar à edição'}).click();
+ await page.locator('#editor-destination').selectOption('link');await page.locator('#editor-link').fill('https://example.com/aurora');await page.locator('#editor-link').blur();assert.equal((await layer(navId)).link,'https://example.com/aurora');
+ const navFile=await download('html'),navHtml=await readFile(await navFile.path(),'utf8');assert(navHtml.includes('href="https://example.com/aurora"'));
+ console.log('PASS logotipo PNG na arte, configurações de animação e destinos de botões');
+ // Reopen a throwaway project with actual local H.264 and preserve an archived reference.
+ await page.evaluate(k=>{const d=JSON.parse(localStorage.getItem(k));const i=d.projects.findIndex(p=>p.chapters[0].video?.startsWith('studio-video:'));if(i<0)throw Error('QA video fixture missing');d.active=i;const c=d.projects[i].chapters[0];c.archivedComposition={enabled:false,background:'#0b1f16',layers:[{id:'archived-video',type:'video',src:c.video}]};localStorage.setItem(k,JSON.stringify(d))},key);await page.goto(base+'?editor=1');await visible('#media video');
+ const beforeMP4=await currentChapter();const vidBackupEvent=page.waitForEvent('download');await page.locator('#backupProject').evaluate(e=>e.click());const vidBackup=await vidBackupEvent;const vidRaw=JSON.parse(await readFile(await vidBackup.path(),'utf8'));assert(vidRaw.videos.some(v=>v.id===beforeMP4.video));
+ await page.locator('#backupFile').setInputFiles(await vidBackup.path());await page.waitForFunction(({key,id})=>{const d=JSON.parse(localStorage.getItem(key));return d.projects[d.active].id!==id},{key,id:vidRaw.project.id});
+ const afterMP4=await currentChapter();assert.notEqual(afterMP4.video,beforeMP4.video);assert.equal(afterMP4.archivedComposition.layers[0].src,afterMP4.video);
+ await click('#uxExportOpen');await page.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await visible('#pdfDialog[open]');
+ const mp4Popup=page.waitForEvent('popup');await click('#generatePdf');const mp4PDF=await mp4Popup;await mp4PDF.locator('.pdf-toolbar button:enabled').waitFor({timeout:30000});
+ assert((await mp4PDF.locator('.scene img.art').first().getAttribute('src')).startsWith('data:image/jpeg'));
+ assert.notEqual(await mp4PDF.locator('.scene img.art').first().evaluate(e=>e.style.translate),'');
+ const videoPdf=await mp4PDF.pdf({preferCSSPageSize:true,printBackground:true});assert.equal(videoPdf.subarray(0,5).toString(),'%PDF-');await mp4PDF.close();
+ console.log('PASS backup MP4 arquivado, reimportação IndexedDB e fotograma no PDF');
+
 
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
