@@ -128,11 +128,11 @@ try {
  await page.locator('#v4Panel .studio-style-grid button').first().click();await page.locator('#v4Panel').getByRole('button',{name:'+ Adicionar botão',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='button'));await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Círculo',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='shape'));await tab('media');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==','base64');
  const chooserPromise=page.waitForEvent('filechooser');await page.locator('#v4Panel').getByRole('button',{name:'+ Imagem livre',exact:true}).click();const chooser=await chooserPromise;await chooser.setFiles({name:'livre.png',mimeType:'image/png',buffer:png});await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].composition.layers.some(l=>l.type==='image'));await page.locator('#v4Panel').getByRole('button',{name:'Cinema',exact:true}).click();await page.locator('#v4Panel').getByRole('button',{name:'P&B',exact:true}).click();assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').mediaFilter.saturation,0);assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').mediaFilter.warmth,0);await page.locator('#editor-fit').selectOption('fill');assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').fit,'fill');await page.locator('#editor-target').selectOption('image');await page.locator('#imageFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].image.startsWith('data:image/'),null,{timeout:10000});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].image.startsWith('studio-image:'),null,{timeout:10000});
  await visible('#media img');
  await drag('#media img',-20,18,.9,.1);
  assert((await currentChapter()).nativeEdits.image.x<0);
- await keyPress('Delete');assert.equal((await currentChapter()).image,'');await keyPress('Control+z');assert((await currentChapter()).image.startsWith('data:image/'));
+ await keyPress('Delete');assert.equal((await currentChapter()).image,'');await keyPress('Control+z');assert((await currentChapter()).image.startsWith('studio-image:'));
  await tab('media');
  const mp4=Buffer.from('AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMxbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAAZAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAlx0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAAZAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAACAAAAAgAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAGQAAAAAAABAAAAAAHUbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAEABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABf21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAT9zdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAACAAIABIAAAASAAAAAAAAAABFUxhdmM2MS4xOS4xMDEgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAK/+EAGGdkAAqs2UlsBEAAAAMAQAAAAwKDxIllgAEABmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAA5CAAAAAAAAAAYc3R0cwAAAAAAAAABAAAAAgAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAAs0AAAANAAAAFHN0Y28AAAAAAAAAAQAAA2EAAABhdWR0YQAAAFltZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAACxpbHN0AAAAJKl0b28AAAAcZGF0YQAAAAEAAAAATGF2ZjYxLjcuMTAzAAAACGZyZWUAAALibWRhdAAAAq0GBf//qdxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDM6MHgxMTMgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MyBiX3B5cmFtaWQ9MiBiX2FkYXB0PTEgYl9iaWFzPTAgZGlyZWN0PTEgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj01IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAGGWIhAAQ//7mwPmWWFot8/VxVslsc+7vgQAAAAlBmiFsQ//+q4A=','base64');
  await page.locator('#videoFile').setInputFiles({name:'qa.mp4',mimeType:'video/mp4',buffer:mp4});
@@ -422,6 +422,61 @@ try {
  const afterCampaigns=await data();assert.equal(afterCampaigns.projects.length,beforeCampaigns.projects.length+10);
  for(const p of beforeCampaigns.projects){assert.deepEqual(afterCampaigns.projects.find(x=>x.id===p.id),p)}
  console.log('PASS 10 projetos completos, 30 capítulos, filtros, busca, prévias reais, identidade, exportação e preservação de projetos');
+
+ // 4.8 Creative Freedom: independent composition fixture.
+ await click('#studioRailModels');await visible('#templateDialog[open]');
+ await page.locator('#templateList .gallery-template').filter({hasText:'Tela vazia'}).click();
+ await visible('#studio47Palette');
+ await click('#studio46ElementsButton');await page.locator('#v4Panel').getByText('Elementos editoriais',{exact:true}).click();
+ await page.locator('#v4Panel').getByRole('button',{name:'Estrela',exact:true}).click();
+ const star48=(await currentChapter()).composition.layers.at(-1).id;assert.equal((await layer(star48)).mask,'custom');assert.equal((await layer(star48)).points.length,10);
+ await click('.inspector-tabs [data-tab=content]');await click('#studioAddText');
+ const text48=(await currentChapter()).composition.layers.at(-1).id;
+ await page.locator('#editor-textEffect').selectOption('outline');assert.equal((await layer(text48)).textEffect.kind,'outline');
+ await page.locator('#editor-effectColor').fill('#123abc');await page.locator('#editor-effectColor').dispatchEvent('change');assert.equal((await layer(text48)).textEffect.color,'#123abc');
+ await click('.inspector-tabs [data-tab=motion]');await page.locator('#editor-objectMotion').selectOption('slide');
+ assert.equal((await layer(text48)).objectMotion.kind,'slide');
+ assert.equal(await page.locator('#v4Stage [data-layer-id="'+text48+'"]').getAttribute('data-object-motion'),'slide');
+ await page.locator('#studio46Context').getByRole('button',{name:'Copiar estilo',exact:true}).click();
+ await click('.inspector-tabs [data-tab=content]');await click('#studioAddText');
+ const textCopy48=(await currentChapter()).composition.layers.at(-1).id;
+ await page.locator('#studio46Context').getByRole('button',{name:'Colar estilo',exact:true}).click();
+ assert.deepEqual((await layer(textCopy48)).textEffect,(await layer(text48)).textEffect);assert.deepEqual((await layer(textCopy48)).objectMotion,(await layer(text48)).objectMotion);
+ await click('.inspector-tabs [data-tab=media]');await page.locator('#v4Panel').getByRole('button',{name:'Composições fotográficas',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Tríptico',exact:true}).click();
+ assert.equal((await currentChapter()).composition.layers.filter(l=>l.name==='Foto / Tríptico').length,3);
+ await click('.inspector-tabs [data-tab=media]');
+ const choose48=page.waitForEvent('filechooser');await page.locator('#v4Panel').getByRole('button',{name:'+ Imagem livre',exact:true}).click();await (await choose48).setFiles({name:'indexed.png',mimeType:'image/png',buffer:png});
+ await page.waitForFunction(({key})=>{const d=JSON.parse(localStorage.getItem(key));return d.projects[d.active].chapters[0].composition.layers.some(l=>l.src?.startsWith('studio-image:'))},{key});
+ const img48=(await currentChapter()).composition.layers.find(l=>l.src?.startsWith('studio-image:'));
+ await page.reload();await visible('#studio47Palette');await page.waitForFunction(id=>{const img=document.querySelector('#v4Stage [data-layer-id="'+id+'"] img');return img?.complete&&img.naturalWidth>0},img48.id);
+ assert.equal(await page.locator('#studio46Chapters .studio48-thumb .v4-layer').count(),(await currentChapter()).composition.layers.length);
+ const bk48Event=page.waitForEvent('download');await page.locator('#backupProject').evaluate(e=>e.click());const bk48=await bk48Event;const bk48Raw=JSON.parse(await readFile(await bk48.path(),'utf8'));assert(bk48Raw.images.some(x=>x.id===img48.src&&x.data.startsWith('data:image/')));
+ await page.locator('#backupFile').setInputFiles(await bk48.path());await page.waitForFunction(({key,id})=>{const d=JSON.parse(localStorage.getItem(key));return d.projects[d.active].id!==id},{key,id:bk48Raw.project.id});
+ const imported48=(await currentChapter()).composition.layers.find(l=>l.id===img48.id);assert(imported48.src.startsWith('studio-image:')&&imported48.src!==img48.src);
+ await exportCheck('data:image/png',true);
+ const z48=await download('zip');assert(execFileSync('python3',['-c','import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(z.namelist())',await z48.path()],{encoding:'utf8'}).includes('media/image-'));
+ await page.locator('#studio46Tools').getByRole('button',{name:'Formato',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Post',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Aplicar formato',exact:true}).click();
+ assert.deepEqual((await active()).canvasFormat,{w:1080,h:1080});
+ const ratio48=await page.locator('#preview').evaluate(e=>e.getBoundingClientRect().width/e.getBoundingClientRect().height);assert(Math.abs(ratio48-1)<.02);
+ await page.locator('#studio46Tools').getByRole('button',{name:'Marca',exact:true}).click();await page.locator('#editor-brand-role-bgColor').fill('#234567');await page.locator('#editor-brand-role-bgColor').dispatchEvent('change');page.once('dialog',d=>d.accept());await page.getByRole('dialog').getByRole('button',{name:'Aplicar identidade a todos os capítulos',exact:true}).click();
+ assert.equal((await currentChapter()).composition.background,'#234567');
+ for(const format of ['png','jpg']){
+  let result;try{result=await download(format)}catch(e){console.error('Raster export status:',await page.locator('#status').textContent());throw e}
+  const bytes=await readFile(await result.path());
+  assert(format==='png'?bytes.subarray(1,4).toString()==='PNG':bytes[0]===255&&bytes[1]===216);
+  const pixels=await page.evaluate(async ({data,type})=>{const b=await(await fetch('data:image/'+type+';base64,'+data)).blob();const im=await createImageBitmap(b);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);return {size:[im.width,im.height],edge:[...ctx.getImageData(2,2,1,1).data]}},{data:bytes.toString('base64'),type:format==='jpg'?'jpeg':'png'});
+  assert.deepEqual(pixels.size,[1080,1080]);assert(pixels.edge.slice(0,3).every((v,i)=>Math.abs(v-[35,69,103][i])<12),JSON.stringify(pixels));
+ }
+ await click('#uxExportOpen');await page.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await visible('#pdfDialog[open]');
+ const pop48=page.waitForEvent('popup');await click('#generatePdf');const pdf48=await pop48;await pdf48.locator('.pdf-toolbar button:enabled').waitFor({timeout:30000});const path48='/tmp/aurora-square.pdf';await pdf48.pdf({path:path48,preferCSSPageSize:true,printBackground:true});assert.match(execFileSync('pdfinfo',[path48],{encoding:'utf8'}),/Page size:\s+810 x 810 pts/);await pdf48.close();
+ console.log('PASS 4.8 elementos, efeitos, animação individual, estilo completo, fotos, IndexedDB, backup, HTML/ZIP, miniaturas, marca, canvas quadrado, PNG/JPG e PDF');
+ // Actual chapter destinations after move, duplicate and delete.
+ await click('#studioRailModels');await visible('#templateDialog[open]');await page.getByRole('button',{name:'Usar campanha Red Pitch Deck',exact:true}).click();
+ const beforeNav48=await active();const a48=beforeNav48.chapters[0],target48=beforeNav48.chapters[1].name;assert.equal(a48.composition.layers.find(l=>l.type==='button').target,1);
+ await page.locator('#studio46Chapters .studio46-chapter').nth(1).click();await page.locator('#down').evaluate(e=>e.click());
+ const afterNav48=await active();assert.equal(afterNav48.chapters[afterNav48.chapters[0].composition.layers.find(l=>l.type==='button').target].name,target48);
+ console.log('PASS 4.8 destinos dos botões após reordenar capítulos');
+
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
 } finally {await browser?.close();server.kill()}
