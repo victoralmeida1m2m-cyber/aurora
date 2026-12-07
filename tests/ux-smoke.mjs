@@ -71,7 +71,7 @@ try {
  const rail=await page.locator('#studioToolRail').boundingBox(),inspector=await page.locator('#studioEditPanel').boundingBox(),canvas=await page.locator('.canvas').boundingBox();
  assert(rail.x+rail.width<=inspector.x+2&&inspector.x+inspector.width<=canvas.x+2);
  assert(rail.height>rail.width*4);
- await click('#studioRailModels');await visible('#templateDialog[open]');assert((await page.locator('#templateList').textContent()).includes('Atelier No. 01'));assert((await page.locator('#templateList').textContent()).includes('Maison / Édition'));await click('#closeTemplates');await visible('#studio46Context');await visible('#studio46Chapters');
+ await click('#studioRailModels');await visible('#templateDialog[open]');assert((await page.locator('#templateList').textContent()).includes('Creative Archive'));assert((await page.locator('#templateList').textContent()).includes('Maison Élégance'));await click('#closeTemplates');await visible('#studio46Context');await visible('#studio46Chapters');
  await click('.studio-close-panel');await hidden('#studioEditPanel');await visible('#studioToolRail');await tab('content');
  assert.equal(await page.locator('.studio-edit-actions:visible').count(),0);
  console.log('PASS barra vertical, modelos, painel contextual e fechamento');
@@ -343,6 +343,39 @@ try {
  const old47=await data();for(const old of before47.projects){const found=old47.projects.find(p=>p.id===old.id);assert(found,'existing project must remain');}
  console.log('PASS 4.7 paleta de 96 cores, fundo, favoritos, recentes, borda, opacidade, transparência, undo/redo, texto, destaque, botão, conta-gotas simulado, prévia, HTML, ZIP, PDF e persistência');
 
+ // Campaign gallery: search, category filters, all ten independent projects, real preview and export.
+ const beforeCampaigns=await data();
+ await click('#studioRailModels');await visible('#templateDialog[open]');
+ assert.equal(await page.locator('.campaign-card:visible').count(),10);
+ assert.equal(await page.locator('#studioRailModels').getAttribute('aria-label'),'Modelos editáveis');
+ assert.equal(await page.locator('#fgTemplates').textContent(),'Modelos editáveis');
+ assert.equal(await page.locator('.gallery-info strong').filter({hasText:/^(Atlas de Aurora|Memórias|Em branco|Atelier No\. 01|Maison \/ Édition|Forma & Matéria)$/}).count(),0);
+ await page.locator('.campaign-filters').getByRole('button',{name:'Portfólio',exact:true}).click();
+ assert.equal(await page.locator('.campaign-card:visible').count(),3);
+ await page.locator('#campaignSearch').fill('Creative Archive');
+ assert.equal(await page.locator('.campaign-card:visible').count(),1);
+ await page.locator('.campaign-preview[aria-label="Prévia Creative Archive"]').click();
+ assert.equal(await page.locator('#campaignDetail .campaign-artwork').count(),3);
+ await page.locator('#campaignDetail').getByRole('button',{name:'Usar esta campanha'}).click();
+ assert.equal((await active()).name,'Creative Archive');
+ assert.equal((await active()).chapters.length,3);assert.equal((await active()).brandColors.length,5);
+ assert((await active()).chapters.every(c=>c.composition.enabled&&c.composition.layers.some(l=>l.type==='button')&&c.composition.layers.some(l=>l.type==='text')));
+ await visible('#v4Stage [data-type=text]');
+ await click('#uxHeaderPreview');await visible('.studio-preview-dialog[open] iframe');
+ assert.equal(await page.frameLocator('.studio-preview-dialog iframe').locator('.scene[data-composer]').count(),3);
+ await page.locator('.studio-preview-dialog').getByRole('button',{name:'Voltar à edição'}).click();
+ await exportCheck('PORTFOLIO',true);
+ for(const name of ['Raw Portfolio','Red Pitch Deck','Monochrome Photo','Form System','Street Motion','Maison Élégance','Nexo Launch','Terra Escape','Pulse Live']){
+  await click('#studioRailModels');await visible('#templateDialog[open]');
+  await page.locator('#campaignSearch').fill(name);
+  await page.getByRole('button',{name:'Usar campanha '+name,exact:true}).click();
+  const p=await active();assert.equal(p.name,name);assert.equal(p.chapters.length,3);
+  assert(p.chapters.every(c=>c.composition.enabled&&c.composition.layers.length>=4&&c.composition.layers.length<=80&&c.composition.layers.some(l=>l.type==='text')&&c.composition.layers.some(l=>l.type==='button')),name+' should have editable text, CTA and at least four objects in each chapter');
+  assert.equal(await page.locator('#v4Stage .v4-layer').count(),p.chapters[0].composition.layers.length);
+ }
+ const afterCampaigns=await data();assert.equal(afterCampaigns.projects.length,beforeCampaigns.projects.length+10);
+ for(const p of beforeCampaigns.projects){assert.deepEqual(afterCampaigns.projects.find(x=>x.id===p.id),p)}
+ console.log('PASS 10 projetos completos, 30 capítulos, filtros, busca, prévias reais, identidade, exportação e preservação de projetos');
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
 } finally {await browser?.close();server.kill()}
