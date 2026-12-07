@@ -367,7 +367,7 @@ try {
   await page.locator('#campaignSearch').fill(name);
   await page.getByRole('button',{name:'Usar campanha '+name,exact:true}).click();
   const p=await active();assert.equal(p.name,name);assert.equal(p.chapters.length,3);
-  assert(p.chapters.every(c=>c.composition.enabled&&c.composition.layers.length>=5&&c.composition.layers.length<=80));
+  assert(p.chapters.every(c=>c.composition.enabled&&c.composition.layers.length>=4&&c.composition.layers.length<=80&&c.composition.layers.some(l=>l.type==='text')&&c.composition.layers.some(l=>l.type==='button')),name+' should have editable text, CTA and at least four objects in each chapter');
   assert.equal(await page.locator('#v4Stage .v4-layer').count(),p.chapters[0].composition.layers.length);
  }
  const afterCampaigns=await data();assert.equal(afterCampaigns.projects.length,beforeCampaigns.projects.length+8);
