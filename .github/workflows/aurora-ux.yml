@@ -1,7 +1,7 @@
 name: Aurora Studio UX smoke tests
 on:
   push:
-    branches: [aurora-studio, 'fix/studio-4-6-1-quality', 'feat/studio-4-7-designer-toolkit', 'feat/campaign-library', 'fix/pdf-full-bleed', 'feat/studio-4-8-creative-freedom']
+    branches: [aurora-studio, 'fix/studio-4-6-1-quality', 'feat/studio-4-7-designer-toolkit', 'feat/campaign-library', 'fix/pdf-full-bleed', 'feat/studio-4-8-creative-freedom', 'fix/studio-shift-grouping']
     paths:
       - 'index.html'
       - 'studio-*.css'
