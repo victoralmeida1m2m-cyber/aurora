@@ -2108,7 +2108,66 @@ function studio48MotionAttrs(l){if(!l.objectMotion)return '';const m=studio48Mot
 function studio48PlayObjects(root){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const frames={fade:[{opacity:0},{opacity:1}],slide:[{transform:'translateY(20px)',opacity:0},{transform:'translateY(0)',opacity:1}],zoom:[{transform:'scale(.85)',opacity:0},{transform:'scale(1)',opacity:1}],blur:[{filter:'blur(8px)',opacity:0},{filter:'blur(0)',opacity:1}],reveal:[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}]};for(const el of root.querySelectorAll('[data-object-motion]')){const f=frames[el.dataset.objectMotion];if(f)previewAnimations.push(el.querySelector('.v4-content').animate(f,{duration:Number(el.dataset.motionDuration)*1000,delay:Number(el.dataset.motionDelay)*1000,easing:'ease-out'}))}}
 function studio48MotionPanel(panel){const l=studioObjectLayer();if(!l)return;const box=editorSection(panel,'Animação do objeto',l.name),m=studio48Motion(l.objectMotion),change=patch=>editorLayer(l,{objectMotion:{...m,...patch}},true);editorField(box,'Efeito individual','objectMotion',m.kind,'select',{values:[['inherit','Herdar do capítulo'],...creativeEffects],disabled:l.locked,change:v=>{if(v==='inherit')editorWrite(()=>delete l.objectMotion,true);else change({kind:v})}}).value=l.objectMotion?m.kind:'inherit';editorField(box,'Duração (s)','objectDuration',m.duration,'range',{min:.3,max:5,step:.1,disabled:l.locked,change:v=>change({duration:v})});editorField(box,'Atraso (s)','objectDelay',m.delay,'range',{min:0,max:5,step:.1,disabled:l.locked,change:v=>change({delay:v})})}
 function studio48SnapEdges(g,pos,dim){const edges=[0,50,100],exclude=new Set([g.ref?.id,...(g.group||[]).map(l=>l.id)]);for(const el of v4Stage.querySelectorAll('.v4-layer')){if(exclude.has(el.dataset.layerId)||el.hidden)continue;const r=el.getBoundingClientRect();if(!r[dim])continue;for(const n of [0,.5,1])edges.push((r[pos]-g.a[pos]+n*r[dim])/g.a[dim]*100)}return edges}
-function studio48Elements(box){const details=v4Node('details','studio48-library');details.append(v4Node('summary','','Elementos editoriais'));const grid=v4Node('div','studio-style-grid');const star=(n,inner)=>Array.from({length:n*2},(_,i)=>{const a=-Math.PI/2+i*Math.PI/n,r=i%2?inner:50;return [50+Math.cos(a)*r,50+Math.sin(a)*r]});const list=[['Estrela',star(5,20)],['Selo',star(16,41)],['Brilho',star(4,12)],['Explosão',star(9,23)],['Papel rasgado',[[0,0],[100,0],[100,85],[91,95],[82,83],[70,96],[55,86],[42,100],[28,88],[12,98],[0,90]]],['Fita adesiva',[[4,0],[96,0],[100,18],[95,35],[100,50],[95,70],[100,100],[0,100],[5,80],[0,60],[5,38],[0,20]]],['Raio',[[53,0],[94,0],[62,40],[88,40],[12,100],[38,54],[12,54]]],['Chevron',[[0,0],[40,0],[100,50],[40,100],[0,100],[60,50]]],['Arco',null],['Anel',null],['Linha tracejada',null],['Pontos editoriais',null]];for(const [name,points] of list){const b=v4Btn(name,()=>{if(name==='Linha tracejada'||name==='Pontos editoriais'){studioWriteObjects(()=>{studioEnsureObjects();const g=v4ID();for(let i=0;i<6;i++)v4Doc().layers.push(v4Make('shape',{name,group:g,x:12+i*4,y:15,w:name==='Linha tracejada'?2.5:1.8,h:1.8,mask:name==='Pontos editoriais'?'circle':'rectangle',fill:project().accent}))});return}studio46Insert('shape',{name,mask:points?'custom':name==='Arco'?'arch':'circle',points:points||[],w:name==='Fita adesiva'||name==='Papel rasgado'?32:17,h:name==='Fita adesiva'?9:25,fill:name==='Anel'?'transparent':project().accent,border:name==='Anel'?.4:0,borderColor:project().accent})});const sw=v4Node('span','studio46-shape');sw.style.background='currentColor';if(points)sw.style.clipPath='polygon('+points.map(p=>p.join('% ')+'%').join(',')+')';else sw.style.borderRadius='50%';b.prepend(sw);grid.append(b)}details.append(grid);box.append(details)}
+
+/* Streetwear graphic pack — local original PNGs, no project migration. */
+const studioStreetwearKey='aurora-streetwear-library-v1';
+async function studioStreetwearManifest(){
+ const blob=await studio48ImageStore('readonly',studioStreetwearKey);
+ if(!blob)return [];
+ const list=JSON.parse(await blob.text());return Array.isArray(list)?list:[];
+}
+async function studioStreetwearImport(file){
+ if(!file||file.size>64*1024*1024)throw Error('Selecione um pacote Aurora de até 64 MB.');
+ const pack=JSON.parse(await file.text());
+ if(pack.format!=='aurora-graphics-pack-v1'||pack.category!=='Streetwear'||!Array.isArray(pack.items)||pack.items.length<1||pack.items.length>80)throw Error('Pacote Streetwear inválido.');
+ const old=await studioStreetwearManifest(), byId=new Map(old.map(x=>[x.id,x])), writes=[];
+ for(const item of pack.items){
+  if(typeof item.name!=='string'||item.name.length>100||typeof item.data!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(item.data)||!/^[a-f0-9]{64}$/.test(item.sha256))throw Error('Arte inválida no pacote.');
+  const blob=await (await fetch(item.data)).blob(), bytes=await blob.arrayBuffer();
+  if(bytes.byteLength>8*1024*1024)throw Error('Imagem maior que 8 MB.');
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  if(digest!==item.sha256)throw Error('Arquivo corrompido: '+item.name);
+  const id='studio-image:streetwear-'+digest;
+  if(byId.has(id))continue;
+  const bitmap=await createImageBitmap(blob),width=bitmap.width,height=bitmap.height;bitmap.close();
+  if(width<1||height<1||width>8192||height>8192)throw Error('Dimensão inválida.');
+  const entry={id,name:item.name,width,height};
+  byId.set(id,entry);writes.push({id,blob});
+ }
+ const list=[...byId.values()], db=await studio48ImageDB();
+ await new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite'),store=tx.objectStore('images');for(const w of writes)store.put(w.blob,w.id);store.put(new Blob([JSON.stringify(list)],{type:'application/json'}),studioStreetwearKey);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Importação interrompida.'))});
+ return {count:writes.length,list};
+}
+function studioStreetwearDialog(){
+ if(document.getElementById('studioStreetwearDialog'))return;
+ const dlg=v4Node('dialog','dialog');dlg.id='studioStreetwearDialog';dlg.style.cssText='width:min(720px,92vw);max-height:85vh;overflow:auto';
+ const intro=v4Node('p','subtle','Adesivos e etiquetas originais · clique para adicionar ao capítulo.');
+ const status=v4Node('p','subtle','Carregando coleção…');status.setAttribute('role','status');
+ const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.hidden=true;
+ const grid=v4Node('div','studio-style-grid');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px';
+ const importBtn=v4Btn('Importar pacote Streetwear',()=>input.click()),closeBtn=v4Btn('Fechar',()=>dlg.close());let urls=[],busy=false,revision=0;
+ function clear(){for(const u of urls)URL.revokeObjectURL(u);urls=[]}
+ async function render(list){
+  const token=++revision;clear();grid.replaceChildren();status.textContent=list.length?list.length+' elementos disponíveis':'Coleção vazia. Importe o arquivo aurora-streetwear.pack.json uma única vez.';
+  for(const item of list){
+   const blob=await studio48ImageStore('readonly',item.id);
+   if(token!==revision||!dlg.open)return;
+   if(!(blob instanceof Blob))continue;
+   const u=URL.createObjectURL(blob);urls.push(u);
+   const b=v4Btn(item.name,()=>{if(busy)return;const fmt=studio48Format(project().canvasFormat),ratio=item.width/item.height,w=Math.min(28,40*ratio*fmt.h/fmt.w),h=w*fmt.w/(ratio*fmt.h);if(!studio48ImageCache.has(item.id))studio48ImageCache.set(item.id,URL.createObjectURL(blob));dlg.close();studio46Insert('image',{name:item.name,src:item.id,fit:'contain',mask:'rectangle',x:36,y:30,w,h});});
+   b.style.cssText='min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;overflow-wrap:anywhere;padding:8px';
+   const im=document.createElement('img');im.alt='';im.src=u;im.loading='lazy';im.style.cssText='width:100%;height:105px;object-fit:contain;background:repeating-conic-gradient(#333 0% 25%,#444 0% 50%) 50% / 16px 16px;border-radius:5px';
+   b.prepend(im);grid.append(b);
+  }
+ }
+ input.onchange=async()=>{const file=input.files[0];input.value='';if(!file||busy)return;busy=true;importBtn.disabled=true;status.textContent='Importando artes originais…';try{const result=await studioStreetwearImport(file);if(dlg.open)await render(result.list);notice(result.count+' novos elementos importados.')}catch(e){status.textContent='Não foi possível importar: '+e.message}finally{busy=false;importBtn.disabled=false}};
+ dlg.append(v4Node('h2','','Streetwear'),intro,importBtn,input,status,grid,closeBtn);
+ dlg.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+ dlg.onclose=()=>{revision++;clear();dlg.remove()};document.body.append(dlg);dlg.showModal();
+ studioStreetwearManifest().then(render).catch(e=>{status.textContent='Biblioteca indisponível: '+e.message});
+}
+
+function studio48Elements(box){box.append(v4Btn('Streetwear — biblioteca de adesivos',studioStreetwearDialog));const details=v4Node('details','studio48-library');details.append(v4Node('summary','','Elementos editoriais'));const grid=v4Node('div','studio-style-grid');const star=(n,inner)=>Array.from({length:n*2},(_,i)=>{const a=-Math.PI/2+i*Math.PI/n,r=i%2?inner:50;return [50+Math.cos(a)*r,50+Math.sin(a)*r]});const list=[['Estrela',star(5,20)],['Selo',star(16,41)],['Brilho',star(4,12)],['Explosão',star(9,23)],['Papel rasgado',[[0,0],[100,0],[100,85],[91,95],[82,83],[70,96],[55,86],[42,100],[28,88],[12,98],[0,90]]],['Fita adesiva',[[4,0],[96,0],[100,18],[95,35],[100,50],[95,70],[100,100],[0,100],[5,80],[0,60],[5,38],[0,20]]],['Raio',[[53,0],[94,0],[62,40],[88,40],[12,100],[38,54],[12,54]]],['Chevron',[[0,0],[40,0],[100,50],[40,100],[0,100],[60,50]]],['Arco',null],['Anel',null],['Linha tracejada',null],['Pontos editoriais',null]];for(const [name,points] of list){const b=v4Btn(name,()=>{if(name==='Linha tracejada'||name==='Pontos editoriais'){studioWriteObjects(()=>{studioEnsureObjects();const g=v4ID();for(let i=0;i<6;i++)v4Doc().layers.push(v4Make('shape',{name,group:g,x:12+i*4,y:15,w:name==='Linha tracejada'?2.5:1.8,h:1.8,mask:name==='Pontos editoriais'?'circle':'rectangle',fill:project().accent}))});return}studio46Insert('shape',{name,mask:points?'custom':name==='Arco'?'arch':'circle',points:points||[],w:name==='Fita adesiva'||name==='Papel rasgado'?32:17,h:name==='Fita adesiva'?9:25,fill:name==='Anel'?'transparent':project().accent,border:name==='Anel'?.4:0,borderColor:project().accent})});const sw=v4Node('span','studio46-shape');sw.style.background='currentColor';if(points)sw.style.clipPath='polygon('+points.map(p=>p.join('% ')+'%').join(',')+')';else sw.style.borderRadius='50%';b.prepend(sw);grid.append(b)}details.append(grid);box.append(details)}
 function studio48PhotoDialog(){const d=v4Node('dialog','dialog');d.append(v4Node('h2','','Composições fotográficas'),v4Node('p','subtle','Insere molduras editáveis. Clique em uma moldura e importe sua imagem.'));const grid=v4Node('div','studio-style-grid');const models=[['Díptico',[[4,8,45,84],[51,8,45,84]]],['Tríptico',[[4,8,29,84],[35.5,8,29,84],[67,8,29,84]]],['Editorial',[[4,8,54,84],[61,8,35,40],[61,51,35,41]]],['Mosaico',[[4,8,44,40],[51,8,45,40],[4,51,44,41],[51,51,45,41]]],['Colagem',[[4,9,42,77,-5],[40,19,40,73,6],[73,9,23,38,-4]]]];for(const [name,boxes] of models){const b=v4Btn(name,()=>{const ok=studioWriteObjects(()=>{studioEnsureObjects();if(v4Doc().layers.length+boxes.length>80)throw Error('Limite de objetos.');const source=v4Doc().layers.find(l=>l.type==='image'&&l.src)?.src||current().image||'';for(const [x,y,w,h,rotate] of boxes)v4Doc().layers.push(v4Make('image',{name:'Foto / '+name,src:source,x,y,w,h,rotate:rotate||0,fit:'cover',border:.12,borderColor:project().accent}));});if(ok){d.close();notice('Composição inserida. Substitua as fotos individualmente.')}});const thumb=v4Node('span','studio48-layout-sample');for(const [x,y,w,h] of boxes){const tile=v4Node('i','');Object.assign(tile.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});thumb.append(tile)}b.prepend(thumb);grid.append(b)}d.append(grid,v4Btn('Fechar',()=>d.close()));document.body.append(d);d.onclose=()=>d.remove();d.showModal()}
 
 function studio48GlobalLogo(){const p=project(),src=logoValue(p);if(!src){notice('Importe um logotipo PNG na identidade do projeto.');return}if(!confirm('Aplicar logotipo em todos os capítulos? Nas composições livres sem logotipo, um objeto editável será criado no canto superior esquerdo.'))return;studioWriteObjects(()=>{for(const c of p.chapters){if(!c.composition?.enabled)continue;const list=c.composition.layers,match=list.filter(l=>l.type==='image'&&l.name.toLowerCase().includes('logotipo'));if(match.length){for(const l of match)if(!l.locked)l.src=src}else{if(list.length>=80)throw Error('Um capítulo atingiu o limite de objetos.');list.push(v4Make('image',{name:'Logotipo',src,fit:'contain',x:5,y:5,w:15,h:12}))}}});notice('Logotipo aplicado aos capítulos.') }
