@@ -293,6 +293,56 @@ try {
  console.log('PASS backup MP4 arquivado, reimportação IndexedDB e fotograma no PDF');
 
 
+
+ // 4.7: isolated blank composition and real exports, with existing projects untouched.
+ const before47=await data();
+ await click('#studioRailModels');await visible('#templateDialog[open]');
+ await page.locator('#templateList .gallery-template').filter({hasText:'Tela vazia'}).click();
+ await visible('#studio47Palette');
+ const palette=page.locator('#studio47Palette');
+ const color=async hex=>{await page.locator('#studio47Hex').fill(hex);await page.locator('#studio47Hex').press('Enter')};
+ const setProp=async name=>page.locator('#studio47Property').selectOption(name);
+ assert.equal(await page.locator('#studio47Property').inputValue(),'background');
+ assert((await palette.locator('[data-color]').count())>=97);
+ await color('#234567');assert.equal((await currentChapter()).composition.background,'#234567');
+ await page.locator('#studio47Favorite').click();assert((await active()).quickColors.favorites.includes('#234567'));
+ await page.locator('#studio46Chapters').getByRole('button',{name:'+ Capítulo',exact:true}).click();assert.equal((await active()).chapters.length,2);await page.locator('#studio46Chapters .studio46-chapter').first().click();
+ await page.locator('#studio47Batch').check();await color('#456789');assert.equal((await active()).chapters[1].designOverrides.bgColor,'#456789');assert.equal((await currentChapter()).composition.background,'#456789');
+ assert((await active()).quickColors.recent.includes('#456789'));
+ await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
+ const shape47=(await currentChapter()).composition.layers[0].id;
+ assert.equal(await page.locator('#studio47Property').inputValue(),'fill');
+ await color('#123456');assert.equal((await layer(shape47)).fill,'#123456');
+ await setProp('border');await color('#abcdef');assert.equal((await layer(shape47)).borderColor,'#abcdef');assert((await layer(shape47)).border>0);
+ await page.locator('#studio47Opacity').evaluate(e=>{e.value='65';e.dispatchEvent(new Event('change',{bubbles:true}))});assert.equal((await layer(shape47)).opacity,65);
+ await setProp('fill');await palette.locator('[data-color=transparent]').click();assert.equal((await layer(shape47)).fill,'transparent');assert.equal((await layer(shape47)).opacity,65);
+ await keyPress('Control+z');assert.equal((await layer(shape47)).fill,'#123456');await keyPress('Control+y');assert.equal((await layer(shape47)).fill,'transparent');
+ await page.locator('#v4Stage [data-layer-id="'+shape47+'"]').click();await page.locator('#studio47Property').selectOption('fill');await color('#123456');
+ await click('.inspector-tabs [data-tab=content]');await click('#studioAddText');
+ const text47=(await currentChapter()).composition.layers.at(-1).id;
+ await setProp('color');await color('#deba45');assert.equal((await layer(text47)).color,'#deba45');
+ await setProp('highlight');await color('#19382e');assert.equal((await layer(text47)).highlight,'#19382e');
+ await click('.inspector-tabs [data-tab=buttons]');await page.locator('#v4Panel').getByRole('button',{name:'+ Adicionar botão',exact:true}).click();
+ const button47=(await currentChapter()).composition.layers.at(-1).id;
+ await setProp('fill');await color('#cab123');assert.equal((await layer(button47)).fill,'#cab123');
+ await setProp('color');await color('#000001');assert.equal((await layer(button47)).color,'#000001');
+ // Stub the browser-only eyedropper; the real browser picker is still invoked by the production UI.
+ await page.evaluate(()=>{window.EyeDropper=class{async open(){return {sRGBHex:'#123abc'}}}});
+ await page.locator('#studio47EyeDropper').click();await page.waitForFunction(({key,id})=>{const d=JSON.parse(localStorage.getItem(key));return d.projects[d.active].chapters[0].composition.layers.find(l=>l.id===id).color==='#123abc'},{key,id:button47});
+ await click('#uxHeaderPreview');await visible('.studio-preview-dialog[open] iframe');const frame47=page.frameLocator('.studio-preview-dialog iframe');
+ assert.equal(await frame47.locator('[data-layer-id="'+shape47+'"] .v4-content').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(18, 52, 86)');
+ assert.equal(await frame47.locator('[data-layer-id="'+text47+'"] .v4-content').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(25, 56, 46)');
+ assert.equal(await frame47.locator('[data-layer-id="'+button47+'"] .v4-content').evaluate(e=>getComputedStyle(e).color),'rgb(18, 58, 188)');
+ await page.locator('.studio-preview-dialog').getByRole('button',{name:'Voltar à edição'}).click();
+ await exportCheck('#123abc',true);
+ const zip47=await download('zip');const z47=execFileSync('python3',['-c','import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(z.read("index.html").decode())',await zip47.path()],{encoding:'utf8',maxBuffer:20*1024*1024});assert(z47.includes('#123abc'));
+ await click('#uxExportOpen');await page.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await visible('#pdfDialog[open]');
+ const p47=page.waitForEvent('popup');await click('#generatePdf');const pdf47=await p47;await pdf47.locator('.pdf-toolbar button:enabled').waitFor({timeout:30000});assert.equal(await pdf47.locator('[data-layer-id="'+button47+'"] .v4-content').evaluate(e=>getComputedStyle(e).color),'rgb(18, 58, 188)');const bytes47=await pdf47.pdf({preferCSSPageSize:true,printBackground:true});assert.equal(bytes47.subarray(0,5).toString(),'%PDF-');await pdf47.close();
+ await page.locator('#studio46Chapters .studio46-chapter').nth(1).click();await page.locator('#headline').click();await color('#abcdef');assert.equal((await active()).chapters[1].designOverrides.titleColor,'#abcdef');await setProp('highlight');await color('#ab2345');assert.equal((await active()).chapters[1].nativeEdits.title.highlight,'#ab2345');
+ const q47=(await active()).quickColors;await page.reload();await visible('#studio47Palette');assert.deepEqual((await active()).quickColors,q47);
+ const old47=await data();for(const old of before47.projects){const found=old47.projects.find(p=>p.id===old.id);assert(found,'existing project must remain');}
+ console.log('PASS 4.7 paleta de 96 cores, fundo, favoritos, recentes, borda, opacidade, transparência, undo/redo, texto, destaque, botão, conta-gotas simulado, prévia, HTML, ZIP, PDF e persistência');
+
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
 } finally {await browser?.close();server.kill()}

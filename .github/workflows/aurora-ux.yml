@@ -1,7 +1,7 @@
 name: Aurora Studio UX smoke tests
 on:
   push:
-    branches: [aurora-studio, 'fix/studio-4-6-1-quality']
+    branches: [aurora-studio, 'fix/studio-4-6-1-quality', 'feat/studio-4-7-designer-toolkit']
     paths:
       - 'index.html'
       - 'studio-*.css'
