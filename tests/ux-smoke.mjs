@@ -343,6 +343,36 @@ try {
  const old47=await data();for(const old of before47.projects){const found=old47.projects.find(p=>p.id===old.id);assert(found,'existing project must remain');}
  console.log('PASS 4.7 paleta de 96 cores, fundo, favoritos, recentes, borda, opacidade, transparência, undo/redo, texto, destaque, botão, conta-gotas simulado, prévia, HTML, ZIP, PDF e persistência');
 
+ // Campaign gallery: search, category filters, all eight independent projects, real preview and export.
+ const beforeCampaigns=await data();
+ await click('#studioRailModels');await visible('#templateDialog[open]');
+ assert.equal(await page.locator('.campaign-card:visible').count(),8);
+ await page.locator('.campaign-filters').getByRole('button',{name:'Moda',exact:true}).click();
+ assert.equal(await page.locator('.campaign-card:visible').count(),2);
+ await page.locator('#campaignSearch').fill('Motion Footwear');
+ assert.equal(await page.locator('.campaign-card:visible').count(),1);
+ await page.locator('.campaign-preview[aria-label="Prévia Motion Footwear"]').click();
+ assert.equal(await page.locator('#campaignDetail .campaign-artwork').count(),3);
+ await page.locator('#campaignDetail').getByRole('button',{name:'Usar esta campanha'}).click();
+ assert.equal((await active()).name,'Motion Footwear');
+ assert.equal((await active()).chapters.length,3);assert.equal((await active()).brandColors.length,5);
+ assert((await active()).chapters.every(c=>c.composition.enabled&&c.composition.layers.some(l=>l.type==='button')&&c.composition.layers.some(l=>l.type==='text')));
+ await visible('#v4Stage [data-type=text]');
+ await click('#uxHeaderPreview');await visible('.studio-preview-dialog[open] iframe');
+ assert.equal(await page.frameLocator('.studio-preview-dialog iframe').locator('.scene[data-composer]').count(),3);
+ await page.locator('.studio-preview-dialog').getByRole('button',{name:'Voltar à edição'}).click();
+ await exportCheck('MOVE',true);
+ for(const name of ['Street Motion','Maison Élégance','Nexo Launch','Grão Coffee','Sérène Ritual','Terra Escape','Pulse Live']){
+  await click('#studioRailModels');await visible('#templateDialog[open]');
+  await page.locator('#campaignSearch').fill(name);
+  await page.getByRole('button',{name:'Usar campanha '+name,exact:true}).click();
+  const p=await active();assert.equal(p.name,name);assert.equal(p.chapters.length,3);
+  assert(p.chapters.every(c=>c.composition.enabled&&c.composition.layers.length>=5&&c.composition.layers.length<=80));
+  assert.equal(await page.locator('#v4Stage .v4-layer').count(),p.chapters[0].composition.layers.length);
+ }
+ const afterCampaigns=await data();assert.equal(afterCampaigns.projects.length,beforeCampaigns.projects.length+8);
+ for(const p of beforeCampaigns.projects){assert.deepEqual(afterCampaigns.projects.find(x=>x.id===p.id),p)}
+ console.log('PASS 8 campanhas completas, 24 capítulos, filtros, busca, prévias reais, identidade, exportação e preservação de projetos');
  assert.deepEqual(errors,[]);
  console.log('RESULTADO: todos os testes concluídos');
 } finally {await browser?.close();server.kill()}
