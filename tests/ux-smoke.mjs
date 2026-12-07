@@ -368,10 +368,11 @@ try {
 
  // Print the actual three-page Creative Archive model. Use local copies of its
  // packaged photos instead of the live deployment during isolated CI.
- await ctx.route('https://aurora-git-aurora-studio-victor-3c39.vercel.app/studio-assets/**',async route=>{
-  const path=new URL(route.request().url()).pathname.slice(1);
-  await route.fulfill({status:200,contentType:'image/jpeg',body:await readFile(path)});
- });
+ const archiveProject=await active(),archiveSources={};
+ for(const c of archiveProject.chapters)for(const l of c.composition.layers)if(l.type==='image'&&/^studio-assets\/.*\.jpg$/.test(l.src)&&!archiveSources[l.src])archiveSources[l.src]='data:image/jpeg;base64,'+(await readFile(l.src)).toString('base64');
+ // Embed the exact bundled photographs to exercise the same renderer without external requests.
+ await page.evaluate(({key,sources})=>{const d=JSON.parse(localStorage.getItem(key));for(const c of d.projects[d.active].chapters)for(const l of c.composition.layers)if(sources[l.src])l.src=sources[l.src];localStorage.setItem(key,JSON.stringify(d))},{key,sources:archiveSources});
+ await page.reload();await visible('#studio47Palette');
  await click('#uxExportOpen');await page.locator('input[name=uxFormat][value=pdf]').check();await click('#uxExportGo');await visible('#pdfDialog[open]');
  const archivePopup=page.waitForEvent('popup');await click('#generatePdf');const archivePDF=await archivePopup;
  try{await archivePDF.locator('.pdf-toolbar button:enabled').waitFor({timeout:45000})}catch(e){console.error('PDF preparation status:',await page.locator('#status').textContent());throw e}
