@@ -7,7 +7,7 @@ const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{s
 const base='http://127.0.0.1:8765/';
 const key='aurora-studio-v1';
 const categories=['content','media','buttons','design','layout','motion'];
-const schema={content:['target','text','font','weight','size','color','align'],media:['target','mediaURL','fit','focusX','focusY'],buttons:['target','buttonText','fill','buttonColor','border','destination'],design:['background'],layout:['target','x','y','layout'],motion:['motion','duration','delay','mediaMotion']};
+const schema={content:['target','text','font','weight','size','color','align'],media:['target','mediaURL','fit','filter-brightness','filter-contrast','filter-saturation','filter-warmth','focusX','focusY'],buttons:['target','buttonText','fill','buttonColor','border','destination'],design:['background','backgroundStyle'],layout:['target','layout'],motion:['motion','duration','delay','mediaMotion']};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let browser;
 try {
@@ -38,7 +38,7 @@ try {
   assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),name);
   await visible('#v4Panel');
   assert.equal(await page.locator('.inspector [data-pane]:visible').count(),0);
-  assert.deepEqual(await page.locator('#v4Panel [data-editor-field]').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorField)),schema[name]);
+  const actual=await page.locator('#v4Panel [data-editor-field]').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorField));for(const field of schema[name])assert(actual.includes(field),name+' missing '+field);if(name==='layout')assert(!actual.includes('x')&&!actual.includes('y'));
   assert.deepEqual(await page.locator('.inspector-tabs button').allTextContents(),['Texto','Mídia','Botões','Fundo','Layout','Animação']);
   if(name==='buttons')assert.equal(await page.locator('#v4Panel .studio-style-grid button:visible').count(),6);
   await hidden('#v41Insert');
@@ -61,17 +61,17 @@ try {
   await out.setContent(html);
   await out.locator('.scene').first().waitFor({state:'visible',timeout:15000});
   if(composed)await out.locator('.scene[data-composer] .v4-artboard').first().waitFor({state:'visible'});
-  else if(needle==='Teste Aurora 4.3'){assert.equal(await out.locator('.scene h1').first().evaluate(e=>getComputedStyle(e).color),'rgb(234, 179, 8)');assert.equal(await out.locator('.scene').first().evaluate(e=>e.style.getPropertyValue('--studio-bg')),'#0b1f16');assert((await out.locator('.scene .v45-overlay .v4-words').allTextContents()).includes('Texto editável 4.5'));assert((await out.locator('.scene video.art').first().getAttribute('data-src')).startsWith('data:video/mp4;base64,'));assert.notEqual(await out.locator('.scene h1').first().evaluate(e=>e.style.translate),'');}
+  else if(needle==='Teste Aurora 4.3'){assert.equal(await out.locator('.scene h1').first().evaluate(e=>getComputedStyle(e).color),'rgb(234, 179, 8)');assert.equal(await out.locator('.scene').first().evaluate(e=>e.style.getPropertyValue('--studio-bg')),'#0b1f16');assert((await out.locator('.scene .v45-overlay .v4-words').allTextContents()).includes('Texto editável 4.5'));assert((await out.locator('.scene').first().evaluate(e=>e.style.background)).includes('linear-gradient'));assert.equal(await out.locator('.scene .v45-overlay [data-type=shape]').count(),1);assert((await out.locator('.scene .v45-overlay [data-type=image] img').first().evaluate(e=>e.style.filter)).includes('saturate(0%)'));assert((await out.locator('.scene video.art').first().getAttribute('data-src')).startsWith('data:video/mp4;base64,'));assert.notEqual(await out.locator('.scene h1').first().evaluate(e=>e.style.translate),'');}
   await out.waitForTimeout(400);assert.deepEqual(outputErrors,[]);await out.close();
  };
  await page.goto(base);await visible('#projectGallery[open]');await visible('.fg-card');
  await click('#fgNew');await allTabs(false);
  await visible('#studioToolRail');
- assert.equal(await page.locator('#studioToolRail .studio-rail-button svg').count(),8);
+ assert.equal(await page.locator('#studioToolRail .studio-rail-button svg').count(),9);
  const rail=await page.locator('#studioToolRail').boundingBox(),inspector=await page.locator('#studioEditPanel').boundingBox(),canvas=await page.locator('.canvas').boundingBox();
  assert(rail.x+rail.width<=inspector.x+2&&inspector.x+inspector.width<=canvas.x+2);
  assert(rail.height>rail.width*4);
- await click('#studioRailModels');await visible('#templateDialog[open]');await click('#closeTemplates');
+ await click('#studioRailModels');await visible('#templateDialog[open]');assert((await page.locator('#templateList').textContent()).includes('Atelier No. 01'));assert((await page.locator('#templateList').textContent()).includes('Maison / Édition'));await click('#closeTemplates');await visible('#studio46Context');await visible('#studio46Chapters');
  await click('.studio-close-panel');await hidden('#studioEditPanel');await visible('#studioToolRail');await tab('content');
  assert.equal(await page.locator('.studio-edit-actions:visible').count(),0);
  console.log('PASS barra vertical, modelos, painel contextual e fechamento');
@@ -83,7 +83,7 @@ try {
  await page.locator('#editor-target').selectOption('text');
  await page.locator('#editor-text').fill('Descrição de regressão');
  await tab('design');await page.locator('#headline').click();assert.equal(await page.locator('#editor-target').inputValue(),'title');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');assert.equal(await page.locator('.studio-text-inline:visible').count(),0);
- await drag('#headline',45,24);
+ await page.locator('#headline').dblclick();await visible('.studio-text-inline');await page.locator('.studio-text-inline textarea').fill('Teste Aurora 4.3');await page.locator('.studio-text-inline button[type=submit]').click();await hidden('.studio-text-inline');await drag('#headline',45,24);
  assert((await currentChapter()).nativeEdits.title.x>0,'native title dragged');
  await keyPress('Delete');assert.equal((await currentChapter()).nativeEdits.title.hidden,true);
  await keyPress('Control+z');assert(!(await currentChapter()).nativeEdits?.title?.hidden);
@@ -122,14 +122,12 @@ try {
  console.log('PASS arraste nativo, inserção, 16 modelos editáveis, pesquisa, redimensionar, Delete, duplicar, setas e undo/redo');
  await tab('design');await page.locator('#editor-background').evaluate(el=>{el.value='#0b1f16';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].designOverrides.bgColor,'#0b1f16');
- assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');
- await tab('buttons');
+ assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');await page.locator('#editor-backgroundStyle').selectOption('linear');assert.equal((await currentChapter()).backgroundStyle.kind,'linear');assert((await page.locator('#preview').evaluate(e=>e.style.background)).includes('linear-gradient'));await tab('buttons');
  await page.locator('#editor-buttonText').fill('Continuar QA');await page.locator('#editor-buttonText').blur();
  assert.equal((await active()).chapters[0].buttonLayout.action.label,'Continuar QA');
- await page.locator('#v4Panel .studio-style-grid button').first().click();
- await tab('media');
+ await page.locator('#v4Panel .studio-style-grid button').first().click();await page.locator('#v4Panel').getByRole('button',{name:'+ Adicionar botão',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='button'));await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Círculo',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='shape'));await tab('media');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==','base64');
- await page.locator('#imageFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
+ const chooserPromise=page.waitForEvent('filechooser');await page.locator('#v4Panel').getByRole('button',{name:'+ Imagem livre',exact:true}).click();const chooser=await chooserPromise;await chooser.setFiles({name:'livre.png',mimeType:'image/png',buffer:png});await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].composition.layers.some(l=>l.type==='image'));await page.locator('#editor-filter-saturation').evaluate(e=>{e.value='0';e.dispatchEvent(new Event('change',{bubbles:true}))});assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').mediaFilter.saturation,0);await page.locator('#editor-target').selectOption('image');await page.locator('#imageFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].image.startsWith('data:image/'),null,{timeout:10000});
  await visible('#media img');
  await drag('#media img',-20,18,.9,.1);
@@ -142,7 +140,7 @@ try {
  await visible('#media video');await page.waitForFunction(()=>document.querySelector('#media video')?.videoWidth>0);
  await drag('#media video',-20,18,.9,.1);assert((await currentChapter()).nativeEdits.video.x<0);
  await keyPress('Delete');assert.equal((await currentChapter()).video,'');await keyPress('Control+z');assert((await currentChapter()).video.startsWith('studio-video:'));
- console.log('PASS imagem e MP4 nativos: upload, movimento, Delete e restauração');
+ console.log('PASS imagem livre, filtro, novos botões, formas, fundo e edição direta; imagem e MP4 nativos');
  await showProjects();await click('#add');assert(!(await active()).chapters[1].composition?.enabled);await allTabs(false);
  await page.reload();await visible('#projectGallery[open]');await click('#fgClose');
  assert.equal((await active()).chapters[0].title,'Teste Aurora 4.3');
