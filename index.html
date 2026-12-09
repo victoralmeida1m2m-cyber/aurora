@@ -2777,12 +2777,12 @@ function studioGraphicsPanel(panel){
  if(obs)obs.disconnect();groups.replaceChildren();
  const q=normalize(sgSearch.trim()),items=sgAssets.filter(a=>matches(a,q)&&(studio510Filter==='all'||(studio510Filter==='favorites'?studio510Favorites:studio510Recent).includes(studio510AssetKey(a))));filterBar.replaceChildren();for(const [id,name] of [['all','Todos'],['favorites','Favoritos'],['recent','Recentes']]){const b=v4Btn(name,()=>{studio510Filter=id;renderGrid()});b.setAttribute('aria-pressed',String(studio510Filter===id));filterBar.append(b)}
  count.textContent=q||studio510Filter!=='all'?items.length+' resultados em '+new Set(items.map(a=>a.cat)).size+' categorias':sgAssets.length+' elementos em '+sgCategories.length+' categorias';
- tools.hidden=!(q?items.some(a=>!a.parts&&!a.emoji):sgAssets.some(a=>a.cat===sgCategory&&!a.parts&&!a.emoji));
+ tools.hidden=!((q||studio510Filter!=='all')?items.some(a=>!a.parts&&!a.emoji):sgAssets.some(a=>a.cat===sgCategory&&!a.parts&&!a.emoji));
  const map=new Map();const load=(a,im)=>sgLoadOriginal(a).then(m=>{if(im.isConnected)im.src=m.src}).catch(e=>{if(im.isConnected){im.alt='Falha ao carregar; clique para tentar novamente';im.title=e.message}});
  obs=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){obs.unobserve(e.target);if(!groups.isConnected){obs.disconnect();return}load(map.get(e.target),e.target)}} ,{rootMargin:'80px'}):null;
  let focusButton;
  for(const [i,cat] of sgCategories.entries()){
- const list=items.filter(a=>a.cat===cat);if(!list.length)continue;
+ const list=items.filter(a=>a.cat===cat);if(studio510Filter==='recent')list.sort((a,b)=>studio510Recent.indexOf(studio510AssetKey(a))-studio510Recent.indexOf(studio510AssetKey(b)));if(!list.length)continue;
  const open=!!q||studio510Filter!=='all'||sgCategory===cat,group=v4Node('section','sg-category'),body=v4Node('div','sg-category-body'),grid=v4Node('div','sg-grid');
  const toggle=v4Btn('',()=>{if(q||studio510Filter!=='all'){sgSearch='';search.value='';studio510Filter='all';sgCategory=cat}else sgCategory=sgCategory===cat?'':cat;renderGrid(cat)});
  toggle.className='sg-category-toggle';toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-controls','sg-category-'+i);body.id='sg-category-'+i;
