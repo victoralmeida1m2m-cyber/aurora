@@ -311,6 +311,10 @@ html[data-tool-rail] #v4Panel .studio-text-model:hover{outline:2px solid #C6FF5A
 .sg-category-toggle:focus-visible,.sg-card:focus-visible{outline:2px solid #c6ff5a;outline-offset:-2px}
 
 .sg-legacy{margin-top:15px}.sg-legacy summary{cursor:pointer;font-size:12px}
+</style><style>
+#preview .studio552-marquee{position:absolute;z-index:10002;border:1px solid #c6ff5a;background:#c6ff5a20;pointer-events:none;box-sizing:border-box}
+#preview.studio552-dragging{cursor:crosshair;user-select:none}
+.studio552-font-menu{margin:9px 0 13px;min-width:0}.studio552-font-menu>button{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}.studio552-font-options{margin-top:6px;border:1px solid #3d4938;border-radius:7px;padding:7px;background:#101410}.studio552-font-options input{margin-bottom:6px}.studio552-font-list{max-height:236px;overflow:auto;display:grid;gap:3px}.studio552-font-list button{width:100%;text-align:left;padding:7px 9px;background:#20251f;white-space:normal;overflow-wrap:anywhere}.studio552-font-list button:hover,.studio552-font-list button:focus-visible{background:#364735;border-color:#c6ff5a}.studio552-font-list button[aria-selected=true]{color:#c6ff5a;border-color:#82974d}.studio552-font-sample{min-height:72px;padding:10px;margin:6px 0;border:1px solid #354338;border-radius:6px;overflow:hidden;overflow-wrap:anywhere;font-size:23px;line-height:1.15;color:#e8eee5}.studio552-font-caption{font-size:10px;color:#aeb9aa;margin:4px 0}
 </style></head><body>
 <header class="top"><div class="brand studio-brand"><span class="studio-mark"><img src="studio-assets/aurora-logo.png" width="44" height="44" alt=""></span><div class="studio-wordmark">AURORA <small>STUDIO / EDITOR 5.5.0</small></div></div><div class="ux-project-title" id="uxProjectTitle" hidden></div><div class="top-actions"><div class="history-tools"><button id="undoEdit" title="Desfazer (Ctrl+Z)" aria-label="Desfazer" disabled>↶</button><button id="redoEdit" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer" disabled>↷</button></div><span class="saved" id="saved">Rascunho local</span><a href="experience.html" class="subtle">Ver AURORA</a><button id="exportPdf" class="ghost" title="Apresentação estática em PDF, uma página por capítulo">Exportar PDF</button><button id="exportZip" class="ghost" title="HTML com MP4 separados, recomendado para hospedagem">Exportar ZIP</button><button id="export" class="primary">Exportar HTML ↗</button><button id="uxHeaderPreview" type="button" hidden>Prévia ↗</button><button id="uxExportOpen" type="button" class="primary" hidden>Exportar ↓</button><details id="uxSettings" class="ux-settings" hidden><summary aria-label="Preferências do editor" title="Preferências do editor">⚙</summary><div id="uxSettingsPanel"><p>Interface</p></div></details></div></header>
 <main class="workspace"><aside class="side"><button id="uxHome" class="wide ghost ux-home" type="button" hidden>← Meus projetos</button><div class="project-list compact-projects"><div class="side-head"><p class="section-label">Meus designs</p><span class="project-total" id="projectTotal"></span><button type="button" class="wb-collapse" id="wbProjectsToggle" aria-controls="wbProjectGroup" aria-expanded="true" aria-label="Recolher projetos" hidden>⌄</button></div><div id="wbProjectGroup"><div class="project-select-row"><select id="projects" aria-label="Design atual"></select><details class="project-menu" id="projectMenu"><summary id="projectMenuToggle" aria-label="Gerenciar design" title="Gerenciar design"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary><div class="project-menu-pop"><button class="refine-project" id="duplicateProject">Duplicar design</button><button class="refine-project" id="backupProject">Salvar backup</button><button class="refine-project" id="importProject">Importar backup</button><input type="file" id="backupFile" accept=".aurora,.json,application/json" hidden><hr class="divider"><button type="button" class="refine-project" id="refineVesper" hidden>Refinar visual VESPER</button><button type="button" class="refine-project" id="undoVesper" hidden>Restaurar visual anterior</button><button type="button" class="delete-project" id="deleteProject"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg> Excluir design</button></div></details></div><button class="wide primary new-design" id="new"><span aria-hidden="true">+</span> Novo design</button><button class="wide ghost browse-templates" id="templates"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Biblioteca de modelos</button><button type="button" class="wide ghost browse-templates" id="openProjectGallery"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3z"/><path d="M6 3h12v6"/></svg> Galeria de projetos</button></div></div><div class="side-head"><p class="section-label">Capítulos</p><span class="tag" id="count">04</span><button type="button" class="wb-collapse" id="wbChaptersToggle" aria-controls="wbChapterGroup" aria-expanded="true" aria-label="Recolher capítulos" hidden>⌄</button></div><div id="wbChapterGroup"><div class="chapter-list" id="chapters"></div><button class="wide add" id="add">+ Adicionar capítulo</button></div><div class="wb-sidebar-hint"><hr class="divider"><p class="section-label">Seu espaço criativo</p><p class="subtle">Crie uma narrativa visual, personalize as cenas e exporte uma experiência pronta para hospedar.</p></div></aside>
@@ -1687,10 +1691,13 @@ function studio500FoldSections(panel,tab){
 }
 function studio500NormalizeSearch(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim()}
 function studio500FontField(parent,font,disabled,change){
- const search=v4Node('input','');search.type='search';search.placeholder='Buscar fonte…';search.setAttribute('aria-label','Buscar fonte');search.disabled=!!disabled;parent.append(search);
- const fonts=[...new Set(v4Fonts)],select=editorField(parent,'Fonte','font',font,'select',{values:fonts,disabled,change:v=>{change(v);sample.style.fontFamily=fontStack(v,'sans-serif')}});
- const sample=v4Node('div','studio500-font-preview','Aa · Aurora');sample.style.fontFamily=fontStack(font,'sans-serif');parent.append(sample);
- search.oninput=()=>{const value=select.value,q=studio500NormalizeSearch(search.value);select.replaceChildren();for(const f of fonts.filter(f=>f===value||studio500NormalizeSearch(f).includes(q))){const opt=v4Node('option','',f);opt.value=f;select.append(opt)}select.value=value};
+ const menu=v4Node('div','studio552-font-menu'),label=v4Node('div','section-label','Fonte'),toggle=v4Btn('',()=>{options.hidden=!options.hidden;toggle.setAttribute('aria-expanded',String(!options.hidden));if(!options.hidden){search.value='';renderList();search.focus()}else preview(font)}),options=v4Node('div','studio552-font-options'),search=v4Node('input'),sample=v4Node('div','studio552-font-sample'),caption=v4Node('div','studio552-font-caption'),list=v4Node('div','studio552-font-list');
+ toggle.append(v4Node('span','',font),v4Node('span','','⌄'));toggle.disabled=!!disabled;toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Fonte atual: '+font+'. Abrir lista de fontes');options.hidden=true;search.type='search';search.placeholder='Buscar fonte…';search.setAttribute('aria-label','Buscar fonte');list.setAttribute('role','listbox');list.setAttribute('aria-label','Fontes disponíveis');
+ const fonts=[...new Set(v4Fonts)],example=(studioObjectLayer()?.text||studioObjectNode()?.textContent||'Aa · Aurora').trim().slice(0,90)||'Aa · Aurora';
+ function preview(name){caption.textContent='Prévia · '+name;sample.textContent=example;sample.style.fontFamily=fontStack(name,'"'+name+'",sans-serif');const spec=fontSpec(name,400);if(spec){const url='https://fonts.googleapis.com/css2?family='+spec+'&display=swap';if(!loadedFontUrls.has(url)){loadedFontUrls.add(url);const link=document.createElement('link');link.rel='stylesheet';link.href=url;link.onerror=()=>{loadedFontUrls.delete(url);link.remove()};document.head.append(link)}}}
+ function renderList(){list.replaceChildren();const q=studio500NormalizeSearch(search.value);for(const name of fonts.filter(f=>studio500NormalizeSearch(f).includes(q))){const b=v4Btn(name,()=>{options.hidden=true;toggle.setAttribute('aria-expanded','false');preview(name);change(name)});b.setAttribute('role','option');b.setAttribute('aria-selected',String(name===font));b.onpointerenter=()=>preview(name);b.onfocus=()=>preview(name);list.append(b)}if(!list.children.length)list.append(v4Node('p','subtle','Nenhuma fonte encontrada.'))}
+ search.oninput=renderList;list.onpointerleave=()=>preview(font);menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&!options.hidden){e.preventDefault();e.stopPropagation();options.hidden=true;toggle.setAttribute('aria-expanded','false');preview(font);toggle.focus()}});
+ options.append(search,caption,sample,list);menu.append(label,toggle,options);parent.append(menu);preview(font);
 }
 function studio500LayerOrder(l,direction){
  if(!l||l.locked||!v4Doc()?.layers)return;const layers=v4Doc().layers,i=layers.indexOf(l),to=Math.max(0,Math.min(layers.length-1,i+direction));if(i<0||to===i)return;
@@ -1966,7 +1973,7 @@ function studioNativeNode(k){const map={title:'#headline',text:'#description',ki
 function studioObjectNode(ref=studioSelection){if(!ref)return null;return ref.kind==='layer'?v4Stage?.querySelector('[data-layer-id="'+ref.id+'"]'):studioNativeNode(ref.id)}
 function studioObjectLayer(ref=studioSelection){return ref?.kind==='layer'?v4Doc()?.layers.find(l=>l.id===ref.id):null}
 function studioObjectTab(ref){const l=studioObjectLayer(ref);if(l)return {text:'content',image:'media',video:'media',button:'buttons',shape:'layout'}[l.type]||'layout';return ['title','text'].includes(ref.id)?'content':['image','video'].includes(ref.id)?'media':['story','action'].includes(ref.id)?'buttons':'layout'}
-function studioClearSelection(){studioSelection=null;v4Selected.clear();studioDrawSelection()}
+function studioClearSelection(){studioSelection=null;studio46Multi.clear();v4Selected.clear();studioDrawSelection()}
 function studioSelect(ref,open=false,focus=false){
  const changed=!studioSelection||studioSelection.kind!==ref.kind||studioSelection.id!==ref.id;studio46Multi.clear();studioSelection=ref;const members=studioGroupMembers(ref);if(members.length>1)studio46Multi=new Set(members.map(studioGroupKey));v4Selected=new Set(members.filter(r=>r.kind==='layer').map(r=>r.id));
  const tab=studioObjectTab(ref);editorTarget[tab]=tab==='layout'&&ref.id==='text'?'description':ref.id;
@@ -1974,17 +1981,41 @@ function studioSelect(ref,open=false,focus=false){
  studioDrawSelection();studio46Context();if(focus)pv.focus({preventScroll:true});
 }
 function studioSelectFromPanel(item,tab){studio46Multi.clear();if(!item)return;const id=item.id==='description'?'text':item.id;if(item.layer)studioSelection={kind:'layer',id:item.id};else if(!(tab==='content'&&id==='story')&&studioNativeNode(id)&&!current().nativeEdits?.[id]?.hidden)studioSelection={kind:'native',id};else studioSelection=null}
+/* 5.5.2 — visual bounds and desktop marquee; never change stored object dimensions. */
+const studio552AlphaCache=new Map();
+function studio552Alpha(img){
+ const src=img.currentSrc||img.src;if(!src||!img.complete||!img.naturalWidth)return null;if(studio552AlphaCache.has(src))return studio552AlphaCache.get(src);
+ let result=null;try{const factor=Math.min(1,320/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.max(1,Math.round(img.naturalWidth*factor)),h=Math.max(1,Math.round(img.naturalHeight*factor)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);const data=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>12){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}if(x1>=x0)result={x:x0/w,y:y0/h,w:(x1-x0+1)/w,h:(y1-y0+1)/h}}catch(e){}
+ if(studio552AlphaCache.size>=100)studio552AlphaCache.delete(studio552AlphaCache.keys().next().value);studio552AlphaCache.set(src,result);return result;
+}
+function studio552Intersect(a,b){const left=Math.max(a.left,b.left),top=Math.max(a.top,b.top),right=Math.min(a.right,b.right),bottom=Math.min(a.bottom,b.bottom);return right>left&&bottom>top?{left,top,right,bottom,width:right-left,height:bottom-top}:null}
+function studio552VisualRect(ref){
+ const n=studioObjectNode(ref),l=studioObjectLayer(ref);if(!n)return null;const outer=n.getBoundingClientRect();if(!outer.width||!outer.height)return outer;
+ if(l?.type==='text'&&!l.highlight&&!l.border||!l&&['title','text','kicker'].includes(ref.id)){const words=l?n.querySelector('.v4-words'):n;if(words?.textContent?.trim()){const range=document.createRange();range.selectNodeContents(words);return studio552Intersect(range.getBoundingClientRect(),outer)||outer}}
+ if(!l||!['image','video'].includes(l.type)||l.border||l.tint)return outer;
+ const media=n.querySelector('img,video'),iw=media?.naturalWidth||media?.videoWidth,ih=media?.naturalHeight||media?.videoHeight,W=n.offsetWidth,H=n.offsetHeight;if(!iw||!ih||!W||!H)return outer;
+ const fit=l.fit,px=(l.cropX??50)/100,py=(l.cropY??50)/100,z=(l.zoom??100)/100,scale=fit==='contain'?Math.min(W/iw,H/ih):fit==='cover'?Math.max(W/iw,H/ih):null,w=scale===null?W:iw*scale,h=scale===null?H:ih*scale;
+ let x=(W-w)*px,y=(H-h)*py;const alpha=media.tagName==='IMG'?studio552Alpha(media):null;
+ if(alpha){x+=w*alpha.x;y+=h*alpha.y}const dw=w*(alpha?.w??1),dh=h*(alpha?.h??1);
+ x=x*z+W*px*(1-z);y=y*z+H*py*(1-z);const a=Math.max(0,x),b=Math.max(0,y),d=Math.min(W,x+dw*z),e=Math.min(H,y+dh*z);if(d<=a||e<=b)return outer;
+ const rad=(l.rotate||0)*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad),cx=outer.left+outer.width/2,cy=outer.top+outer.height/2,ratio=outer.width/(Math.abs(W*cos)+Math.abs(H*sin)||W);
+ const corners=[[a,b],[d,b],[d,e],[a,e]].map(([x,y])=>[cx+((x-W/2)*cos-(y-H/2)*sin)*ratio,cy+((x-W/2)*sin+(y-H/2)*cos)*ratio]);const left=Math.min(...corners.map(p=>p[0])),right=Math.max(...corners.map(p=>p[0])),top=Math.min(...corners.map(p=>p[1])),bottom=Math.max(...corners.map(p=>p[1]));return {left,right,top,bottom,width:right-left,height:bottom-top};
+}
+function studio552Backdrop(ref){if(!ref)return false;const r=studio552VisualRect(ref),a=pv.getBoundingClientRect();return !!r&&r.left<=a.left+3&&r.top<=a.top+3&&r.right>=a.right-3&&r.bottom>=a.bottom-3}
+let studio552Marquee=null;
+function studio552MarqueeStart(event,ref){event.preventDefault();event.stopImmediatePropagation();const a=pv.getBoundingClientRect(),box=v4Node('div','studio552-marquee');box.hidden=true;pv.append(box);studio552Marquee={pointer:event.pointerId,chapter:current(),a,x:event.clientX,y:event.clientY,box,ref,base:event.shiftKey?studioGroupSelected():[],moved:false};pv.focus({preventScroll:true});pv.setPointerCapture(event.pointerId)}
+function studio552MarqueeMove(event){const g=studio552Marquee;if(!g||g.pointer!==event.pointerId)return false;event.preventDefault();event.stopImmediatePropagation();if(g.chapter!==current())return true;const x=Math.max(g.a.left,Math.min(g.a.right,event.clientX)),y=Math.max(g.a.top,Math.min(g.a.bottom,event.clientY));if(!g.moved&&Math.hypot(x-g.x,y-g.y)<4)return true;g.moved=true;const left=Math.min(g.x,x),top=Math.min(g.y,y),right=Math.max(g.x,x),bottom=Math.max(g.y,y);g.rect={left,top,right,bottom};Object.assign(g.box.style,{left:(left-g.a.left-pv.clientLeft)+'px',top:(top-g.a.top-pv.clientTop)+'px',width:(right-left)+'px',height:(bottom-top)+'px'});g.box.hidden=false;pv.classList.add('studio552-dragging');return true}
+function studio552MarqueeEnd(event,cancel=false){const g=studio552Marquee;if(!g||g.pointer!==event.pointerId)return false;studio552Marquee=null;g.box.remove();pv.classList.remove('studio552-dragging');try{if(pv.hasPointerCapture(g.pointer))pv.releasePointerCapture(g.pointer)}catch(e){}if(cancel||g.chapter!==current())return true;if(g.moved&&g.rect){const refs=new Map(g.base.map(r=>[studioGroupKey(r),r]));for(const ref of studioGroupAll()){if(studio552Backdrop(ref))continue;const r=studio552VisualRect(ref);if(r&&studio552Intersect(r,g.rect))for(const member of studioGroupMembers(ref))refs.set(studioGroupKey(member),member)}studioGroupSet([...refs.values()]);pv.focus({preventScroll:true});if(refs.size===1)studioSelect([...refs.values()][0],true,true)}else if(g.ref)studioSelect(g.ref,true,true);else if(!g.base.length){studioClearSelection();studio46Context()}return true}
 function studioDrawSelection(){
  if(!studioBox)return;const refs=studioGroupSelected(),multi=refs.length>1,keys=new Set(multi?refs.map(studioGroupKey):[]);for(const el of v4Stage.querySelectorAll('.v4-layer'))el.classList.toggle('studio46-multi-selected',keys.has(el.dataset.layerId));for(const k of studioNativeKeys)studioNativeNode(k)?.classList.toggle('studio46-native-selected',keys.has('native:'+k));const node=studioObjectNode(),layer=studioObjectLayer();
  if(!node||!node.isConnected||node.hidden||getComputedStyle(node).visibility==='hidden'||uxTesting){studioBox.hidden=true;return}
- const r=multi?studioGroupRect(refs):node.getBoundingClientRect(),a=pv.getBoundingClientRect();if(!r||!r.width||!r.height||!a.width){studioBox.hidden=true;return}
+ const r=multi?studioGroupRect(refs):studio552VisualRect(studioSelection),a=pv.getBoundingClientRect();if(!r||!r.width||!r.height||!a.width){studioBox.hidden=true;return}
  Object.assign(studioBox.style,{left:(r.left-a.left-pv.clientLeft)+'px',top:(r.top-a.top-pv.clientTop)+'px',width:r.width+'px',height:r.height+'px'});
  studioBox.hidden=false;studioBox.classList.toggle('studio-locked',!!layer?.locked);studioBox.classList.toggle('studio49-multi',multi);studioBox.dataset.selectionCount=String(refs.length||1);
  for(const el of studioBox.querySelectorAll('[data-object-handle]'))el.hidden=!!layer?.locked||multi;
 }
 function studioHit(event){
- const l=event.target.closest('.v4-layer');
- if(l&&v4Stage.contains(l))return {kind:'layer',id:l.dataset.layerId};
+ for(const target of document.elementsFromPoint(event.clientX,event.clientY)){const l=target.closest('.v4-layer');if(!l||!v4Stage.contains(l)||l.hidden)continue;const ref={kind:'layer',id:l.dataset.layerId},r=studio552VisualRect(ref);if(r&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom)return ref;}
  if(v4Active())return null;
  const el=event.target.closest('#headline,#description,#kicker,#brand,#storyPreview,#actionPreview,#media img,#media video');
  if(el){const k=studioNativeKeys.find(k=>studioNativeNode(k)===el);if(k&&!current().nativeEdits?.[k]?.hidden)return {kind:'native',id:k}}
@@ -2083,12 +2114,12 @@ function studioSetupObjects(){
  const rotateHandle=v4Node('span','studio-object-handle studio-rotate','↻');rotateHandle.dataset.objectHandle='rotate';rotateHandle.title='Arraste para girar · Shift: passos de 15°';rotateHandle.setAttribute('aria-hidden','true');studioBox.append(rotateHandle);
  const actions=v4Node('div','studio-object-actions');
  actions.append(v4Btn('Duplicar',studioDuplicateSelected),v4Btn('Excluir',studioDeleteSelected));studioBox.append(actions);
- pv.append(studioBox);new ResizeObserver(studioDrawSelection).observe(pv);if(document.fonts?.ready)document.fonts.ready.then(studioDrawSelection);
+ pv.append(studioBox);pv.addEventListener('load',studioDrawSelection,true);pv.addEventListener('loadedmetadata',studioDrawSelection,true);new ResizeObserver(studioDrawSelection).observe(pv);if(document.fonts?.ready)document.fonts.ready.then(studioDrawSelection);
  pv.addEventListener('pointerdown',event=>{
   if(event.target.closest('.studio-object-actions'))return;
-  if(uxTesting||uploading||exporting||event.button!==0||studioGesture)return;
+  if(uxTesting||uploading||exporting||event.button!==0||studioGesture||studio552Marquee)return;
   const handle=event.target.dataset.objectHandle,ref=handle?studioSelection:studioHit(event);
-  if(!ref){studioClearSelection();studio46Context();return}
+  if(!handle&&(!ref||(studio552Backdrop(ref)&&!event.altKey))){studio552MarqueeStart(event,ref);return}
   event.preventDefault();event.stopImmediatePropagation();
   if(event.shiftKey&&!handle){studio46Toggle(ref);return}const prior=studioGroupSelected(),keep=prior.length>1&&prior.some(r=>studioGroupKey(r)===studioGroupKey(ref));if(!keep)studioSelect(ref,false,true);else{studioSelection=ref;pv.focus({preventScroll:true});studioDrawSelection();studio46Context()}const node=studioObjectNode(ref),l=studioObjectLayer(ref);if(!node||l?.locked)return;
   const a=pv.getBoundingClientRect(),members=studioGroupSelected(),r=members.length>1?studioGroupRect(members):node.getBoundingClientRect(),native=studioNormalizeEdits(current().nativeEdits)[ref.id]||{x:0,y:0,scale:1,hidden:false},translate=(getComputedStyle(node).translate||'none').split(' ');
@@ -2097,6 +2128,7 @@ function studioSetupObjects(){
   pv.setPointerCapture(event.pointerId);
  },true);
  pv.addEventListener('pointermove',event=>{
+  if(studio552MarqueeMove(event))return;
   const g=studioGesture;if(!g||g.pointer!==event.pointerId||g.chapter!==current())return;
   const px=event.clientX-g.startX,py=event.clientY-g.startY;let dx=px/g.a.width*100,dy=py/g.a.height*100;if(!g.handle&&!event.altKey){const snap=studio46Snap(g,dx,dy);dx=snap.x;dy=snap.y}
   if(!g.changed&&Math.hypot(px,py)<3)return;g.changed=true;event.preventDefault();event.stopImmediatePropagation();
@@ -2129,6 +2161,7 @@ function studioSetupObjects(){
   studioDrawSelection();
  },true);
  const finish=(event,cancel=false)=>{
+  if(studio552MarqueeEnd(event,cancel))return;
   const g=studioGesture;if(!g||g.pointer!==event.pointerId)return;
   studioGesture=null;pv.classList.remove('studio46-snap-x','studio46-snap-y');try{if(pv.hasPointerCapture(g.pointer))pv.releasePointerCapture(g.pointer)}catch(_){}
   if(g.chapter!==current())return;
@@ -2253,7 +2286,7 @@ function studioGroupMembers(ref){if(!ref||!studioGroupVisible(ref))return [];con
 function studioGroupSelected(){if(!studioSelection)return [];if(studio46Multi.size)return [...studio46Multi].map(studioGroupRef).filter(studioGroupVisible);return studioGroupMembers(studioSelection)}
 function studioGroupSet(refs){studio46Multi=new Set(refs.map(studioGroupKey));studioSelection=refs.at(-1)||null;v4Selected=new Set(refs.filter(r=>r.kind==='layer').map(r=>r.id));studioDrawSelection();studio46Context()}
 function studioGroupAssign(ref,id){const l=studioObjectLayer(ref);if(l)l.group=id;else{const old=studioNormalizeEdits(current().nativeEdits)[ref.id]||{x:0,y:0,scale:1,hidden:false};studioNativePatch(ref.id,{...old,group:id})}}
-function studioGroupRect(refs){const rs=refs.map(studioObjectNode).filter(Boolean).map(n=>n.getBoundingClientRect());if(!rs.length)return null;const left=Math.min(...rs.map(r=>r.left)),top=Math.min(...rs.map(r=>r.top)),right=Math.max(...rs.map(r=>r.right)),bottom=Math.max(...rs.map(r=>r.bottom));return {left,top,right,bottom,width:right-left,height:bottom-top}}
+function studioGroupRect(refs){const rs=refs.map(studio552VisualRect).filter(Boolean);if(!rs.length)return null;const left=Math.min(...rs.map(r=>r.left)),top=Math.min(...rs.map(r=>r.top)),right=Math.max(...rs.map(r=>r.right)),bottom=Math.max(...rs.map(r=>r.bottom));return {left,top,right,bottom,width:right-left,height:bottom-top}}
 function studioGroupSnapshot(ref){const l=studioObjectLayer(ref),n=studioObjectNode(ref);if(l)return {ref,layer:{...l}};const old=studioNormalizeEdits(current().nativeEdits)[ref.id]||{x:0,y:0};const trans=(getComputedStyle(n).translate||'none').split(' ');return {ref,native:old,baseX:parseFloat(trans[0])||0,baseY:parseFloat(trans[1])||0}}
 function studioGroupMoveOne(snap,dx,dy,a){const ref=snap.ref,l=studioObjectLayer(ref),n=studioObjectNode(ref);if(!n)return;if(l&&snap.layer){l.x=clamp(snap.layer.x+dx,-100,100,snap.layer.x);l.y=clamp(snap.layer.y+dy,-100,100,snap.layer.y);n.style.cssText=v4Outer(l,v4Doc().layers.indexOf(l))}else if(snap.native){const old=snap.native,x=clamp(old.x+dx,-200,200,0),y=clamp(old.y+dy,-200,200,0);studioNativePatch(ref.id,{x,y});n.style.translate=(snap.baseX+(x-old.x)*a.width/100)+'px '+(snap.baseY+(y-old.y)*a.height/100)+'px';n.dataset.studioEdited='true'}}
 function studio46Toggle(ref){const members=studioGroupMembers(ref);if(!members.length){notice('Este objeto está protegido.');return}const refs=studioGroupSelected(),set=new Map(refs.map(r=>[studioGroupKey(r),r]));const remove=members.every(r=>set.has(studioGroupKey(r)));for(const r of members){const k=studioGroupKey(r);if(remove)set.delete(k);else set.set(k,r)}studioGroupSet([...set.values()]);pv.focus({preventScroll:true})}
@@ -2429,7 +2462,7 @@ function v4Setup(){
  };
  $('new').onclick=()=>{if(exporting||uploading)return;projects.push(blankDesign());active=projects.length-1;selected=0;ensure(project());render();notice('Novo design criado.')};
  $('add').onclick=()=>{if(exporting||uploading)return;const chapters=project().chapters;let number=chapters.length+1;while(chapters.some(c=>c.name==='Capítulo '+fgPad(number)))number++;chapters.push(chapter('Capítulo '+fgPad(number),'Um novo horizonte','Escreva sua descrição.'));selected=chapters.length-1;ensure(project());if(project().canvasFormat)current().composition=v4Seed();render();notice('Capítulo adicionado.')};
- $('uxVersion').textContent='Studio 5.5.1';document.title='AURORA Studio 5.5.1 — Graphic Quality';
+ $('uxVersion').textContent='Studio 5.5.2';document.title='AURORA Studio 5.5.2 — Precision Editing';
  const nav=document.querySelector('.inspector-tabs');for(const k of unifiedCategories)nav.append(nav.querySelector('[data-tab="'+k+'"]'));
 }
 function unifiedNativePresets(){
