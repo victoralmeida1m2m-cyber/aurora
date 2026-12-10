@@ -47,6 +47,17 @@ try{
  const guide=page.locator('#preview [data-studio561-guide=x]');await guide.waitFor({state:'visible'});assert.equal(await guide.evaluate(el=>getComputedStyle(el).visibility),'visible');await page.mouse.up();assert(await guide.isHidden());
  console.log('PASS smart guide actually visible in free canvas and cleared after drag');
 
+ // Oversized backup must be rejected before any project or media is written.
+ const beforeImport=await state(),over=JSON.parse(JSON.stringify(beforeImport.projects[beforeImport.active]));
+ over.chapters[0].composition.layers=Array.from({length:81},(_,i)=>({...over.chapters[0].composition.layers[0],id:'qa-over-'+i}));
+ await page.locator('#backupFile').setInputFiles({name:'oversized.aurora',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'aurora-studio',version:1,project:over,videos:[]}))});
+ await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('Nenhum objeto foi descartado'));
+ assert.deepEqual(await state(),beforeImport);
+ // Existing legacy data beyond the insertion limit must still survive startup.
+ await page.evaluate(({key,over})=>{const d=JSON.parse(localStorage.getItem(key));d.projects[d.active]=over;localStorage.setItem(key,JSON.stringify(d))},{key,over});
+ await page.reload();await page.locator('#v4Stage [data-layer-id="qa-over-80"]').waitFor({state:'visible'});const legacyCount=await state();assert.equal(legacyCount.projects[legacyCount.active].chapters[0].composition.layers.length,81);
+ console.log('PASS oversized backup rejected without mutation and existing 81-object project retained on reload');
+
  // Test a legacy writer ignoring Web Locks. The new editor must stop and not overwrite it.
  const legacy=await ctx.newPage();await legacy.goto(base+'?editor=1');await legacy.locator('#studio561-storage-lock[open]').waitFor({state:'visible'});
  await legacy.evaluate(k=>{const d=JSON.parse(localStorage.getItem(k));d.projects[d.active].name='QA legacy external write';localStorage.setItem(k,JSON.stringify(d))},key);
