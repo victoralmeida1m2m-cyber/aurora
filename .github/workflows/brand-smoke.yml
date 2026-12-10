@@ -1,0 +1,51 @@
+name: Aurora official brand smoke
+on:
+  push:
+    branches: [aurora-studio, aurora-5.6.1-rc]
+    paths:
+      - 'index.html'
+      - 'studio-assets/aurora-logo-official.svg'
+      - '.github/workflows/brand-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  branding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Check actual rendered logo and proportions
+        run: |
+          if ! command -v google-chrome >/dev/null; then npx playwright install --with-deps chromium; fi
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/aurora-brand-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          import { existsSync,readFileSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          const svg=readFileSync('studio-assets/aurora-logo-official.svg','utf8');
+          const bytes=Buffer.from(svg.match(/data:image\/webp;base64,([^"]+)/)[1],'base64');
+          assert.equal(createHash('sha256').update(bytes).digest('hex'),'99938d3e9cb3fae9b75404236a5ef0b152f5d5240de80c02dfceca7c979d989c');
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome'}:{})});
+          try{
+            for(const width of [1024,1440,1920]){
+              const ctx=await browser.newContext({viewport:{width,height:1000},deviceScaleFactor:2});
+              await ctx.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')||/^(data:|blob:)/.test(r.request().url())?r.continue():r.abort());
+              const p=await ctx.newPage();await p.goto('http://127.0.0.1:8765/?editor=1');
+              const logo=p.locator('.top .studio-brand img');
+              await logo.waitFor({state:'visible'});
+              await logo.evaluate(img=>img.decode());
+              const data=await logo.evaluate(img=>{const b=img.getBoundingClientRect(),canvas=document.createElement('canvas');canvas.width=192;canvas.height=192;const c=canvas.getContext('2d');c.drawImage(img,0,0,192,192);return {w:b.width,h:b.height,nw:img.naturalWidth,nh:img.naturalHeight,fit:getComputedStyle(img).objectFit,src:img.getAttribute('src'),alpha:c.getImageData(96,30,1,1).data[3],version:document.querySelector('.studio-wordmark small').textContent,panel:document.querySelector('#uxVersion').textContent}});
+              assert(data.src.endsWith('aurora-logo-official.svg'));assert.equal(data.nw,192);assert.equal(data.nh,192);assert(Math.abs(data.w-data.h)<1);assert(data.w>=36&&data.w<=48);assert.equal(data.fit,'contain');assert(data.alpha>200);assert(data.version.endsWith(data.panel.split(' ').at(-1)));
+              console.log('PASS official artwork, header version and undistorted logo at '+width+'px, DPR 2');
+              await ctx.close();
+            }
+          }finally{await browser.close()}
+          JS
