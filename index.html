@@ -1759,7 +1759,7 @@ function editorText(panel){
  const typography=editorSection(panel,'Tipografia e cor');
  const font=l?l.font:d[keys.font],weight=l?l.weight:d[keys.weight];
  const textStyle=(prop,value)=>l?editorLayer(l,{[prop]:value}):prop==='color'?editorWrite(()=>{if(c.nativeEdits?.[k])delete c.nativeEdits[k].color;c.designOverrides={...editorOverrides(c.designOverrides),[keys[prop]]:value}}):editorDesign({[keys[prop]]:value});
- studio500FontField(typography,font,l?.locked,v=>textStyle('font',v));
+ studio500FontField(typography,font,l?.locked,v=>{textStyle('font',v);v4Refresh()});
  editorField(typography,'Peso','weight',weight,'select',{values:[[400,'Regular'],[500,'Médio'],[600,'Semibold'],[700,'Negrito'],...(weight===900?[[900,'Extra bold']]:[])],disabled:l?.locked,change:v=>textStyle('weight',Number(v))});
  editorField(typography,'Tamanho do texto','size',l?Math.round(l.size/6*100):d[keys.size],'range',{min:l?14:isBody?80:65,max:l?500:140,step:1,disabled:l?.locked,change:v=>textStyle('size',l?v*6/100:v)});
  editorField(typography,'Cor do texto','color',l?l.color:d[keys.color],'color',{disabled:l?.locked,change:v=>textStyle('color',v)});studio46Swatches(typography,v=>{textStyle('color',v);v4Refresh()},l?.locked);
