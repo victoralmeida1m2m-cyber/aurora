@@ -1,0 +1,25 @@
+name: Aurora Creative Workspace QA
+on:
+  push:
+    branches: [aurora-workspace-rc, aurora-studio, aurora-5.6.1-rc]
+    paths:
+      - 'index.html'
+      - 'tests/workspace-smoke.mjs'
+      - '.github/workflows/workspace-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  workspace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: if ! command -v google-chrome >/dev/null; then npx playwright install --with-deps chromium; fi
+      - run: node tests/workspace-smoke.mjs
