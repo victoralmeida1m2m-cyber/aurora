@@ -1,0 +1,49 @@
+name: Aurora 5.6.1 release validation
+on:
+  push:
+    branches: [aurora-5.6.1-rc, aurora-studio]
+  pull_request:
+    branches: [aurora-studio]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  critical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - name: Run critical regression
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export AURORA_CHROME="$(command -v google-chrome)"
+          else
+            npx playwright install --with-deps chromium
+          fi
+          node tests/critical-fix.mjs
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: Run full browser regression
+        run: |
+          if command -v google-chrome >/dev/null; then
+            export AURORA_CHROME="$(command -v google-chrome)"
+          else
+            npx playwright install --with-deps chromium
+          fi
+          node tests/ux-smoke.mjs
