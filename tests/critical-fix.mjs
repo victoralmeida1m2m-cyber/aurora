@@ -38,6 +38,8 @@ try{
  const beforeHover=await state();await fontMenu.getByRole('searchbox').fill('Arial');await fontMenu.getByRole('option',{name:'Arial',exact:true}).hover();assert.equal(await fontMenu.locator('.studio552-font-caption').textContent(),'Prévia · Arial');assert.deepEqual(await state(),beforeHover);
  await fontMenu.getByRole('option',{name:'Arial',exact:true}).click();assert((await page.locator('#studio561-font-toggle').textContent()).includes('Arial'));
  assert.equal(await page.locator('.studio-text-model').count(),41);
+ const search=page.locator('.studio-text-search');await search.fill('Perfume');assert.equal(await page.locator('.studio-text-model:visible').count(),1);assert.equal(await page.locator('[data-text-model=Perfume]').isVisible(),true);await search.fill('Fresca Luxury');assert.equal(await page.locator('.studio-text-model:visible').count(),1);assert.equal(await page.locator('[data-text-model="Fresca Luxury"]').isVisible(),true);await search.fill('');assert.equal(await page.locator('.studio-text-model:visible').count(),41);
+ console.log('PASS typography search filters both classic and new cards');
  console.log('PASS font search, hover without write, selection and 41 compositions');
 
  // Fixture created in isolated browser storage, not a production project.
