@@ -44,6 +44,7 @@ try {
   await hidden('#v41Insert');
   assert.equal(await page.locator('.inspector .v4-handle:visible,.v41-layers:visible').count(),0);
  };
+ const chooseFont=async name=>{await click('#studio561-font-toggle');const menu=page.locator('.studio552-font-options:visible');await menu.getByRole('searchbox').fill(name);const option=menu.getByRole('option',{name,exact:true});await option.hover();assert.equal(await menu.locator('.studio552-font-caption').textContent(),'Prévia · '+name);await option.click();};
  const allTabs=async compat=>{for(const name of categories)await tab(name,compat);await tab('content',compat)};
  const showProjects=async()=>{if(!(await page.locator('#studioChapterPanel').isVisible()))await click('#studioRailProjects');await visible('#studioChapterPanel');await hidden('#studioEditPanel')};
  const download=async(format)=>{
@@ -66,6 +67,8 @@ try {
  };
  await page.goto(base);await visible('#projectGallery[open]');await visible('.fg-card');
  await click('#fgNew');await allTabs(false);
+ // Critical multi-tab guard: separate page, same origin and browser context.
+ const protectedBefore=await data(),otherTab=await ctx.newPage();await otherTab.goto(base+'?editor=1');await otherTab.locator('#studio561-storage-lock[open]').waitFor({state:'visible'});assert.deepEqual(await otherTab.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),protectedBefore);await otherTab.close();console.log('PASS 5.6.1 exclusive editing tab, preserved storage');
  await visible('#studioToolRail');
  assert.equal(await page.locator('#studioToolRail .studio-rail-button svg').count(),9);
  const rail=await page.locator('#studioToolRail').boundingBox(),inspector=await page.locator('#studioEditPanel').boundingBox(),canvas=await page.locator('.canvas').boundingBox();
@@ -77,7 +80,7 @@ try {
  console.log('PASS barra vertical, modelos, painel contextual e fechamento');
  const newProject=await active();assert(!newProject.chapters[0].composition?.enabled);
  await page.locator('#editor-text').fill('Teste Aurora 4.3');
- await page.locator('#editor-font').selectOption('Georgia');
+ await chooseFont('Georgia');
  await page.locator('#editor-color').evaluate(el=>{el.value='#eab308';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');
  await page.locator('#editor-target').selectOption('text');
@@ -91,7 +94,7 @@ try {
  await keyPress('Control+z');assert(!(await currentChapter()).nativeEdits?.title?.hidden);
  await tab('content');assert.equal(await page.locator('#studioAddText').count(),1);
  assert.equal(await page.locator('.studio-text-standard').count(),3);
- assert.equal(await page.locator('.studio-text-model').count(),16);
+ assert.equal(await page.locator('.studio-text-model').count(),41);
  await page.locator('.studio-text-search').fill('Perfume');assert.equal(await page.locator('.studio-text-model:visible').count(),1);
  await page.locator('.studio-text-search').fill('');
  await click('#studioAddText');
@@ -119,7 +122,7 @@ try {
  assert.equal((await currentChapter()).title,'Teste Aurora 4.3');
  await page.locator('#editor-text').fill('Perfume QA editável');
  await page.keyboard.press('Delete');assert.equal((await currentChapter()).composition.layers.length,models.length);
- console.log('PASS arraste nativo, inserção, 16 modelos editáveis, pesquisa, redimensionar, Delete, duplicar, setas e undo/redo');
+ console.log('PASS arraste nativo, inserção, 41 modelos editáveis, pesquisa, redimensionar, Delete, duplicar, setas e undo/redo');
  await tab('design');await page.locator('#editor-background').evaluate(el=>{el.value='#0b1f16';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].designOverrides.bgColor,'#0b1f16');
  assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');await page.locator('#editor-backgroundStyle').selectOption('linear');assert.equal((await currentChapter()).backgroundStyle.kind,'linear');assert((await page.locator('#preview').evaluate(e=>e.style.background)).includes('linear-gradient'));await tab('buttons');
@@ -174,7 +177,7 @@ try {
  console.log('PASS objetos em composições antigas: imagem, botão, Delete e desfazer');
  await tab('design',true);await page.locator('#v4Stage [data-layer-id=qa-text]').click();assert.equal(await page.locator('#editor-target').inputValue(),'qa-text');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');
  await page.locator('#editor-text').fill('Texto QA atualizado');
- await page.locator('#editor-font').selectOption('Georgia');
+ await chooseFont('Georgia');
  await page.locator('#editor-color').evaluate(el=>{el.value='#eab308';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].composition.layers.find(l=>l.id==='qa-text').color,'#eab308');
  await page.waitForFunction(()=>document.querySelector('#v4Stage').textContent.includes('Texto QA atualizado'));
@@ -200,7 +203,7 @@ try {
  assert.equal(await page.locator('#studioToolRail').evaluate(e=>getComputedStyle(e).flexDirection),'row');
  await tab('content',true);await tab('media',true);await showProjects();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
- await tab('content',true);assert.equal(await page.locator('.studio-text-model').count(),16);
+ await tab('content',true);assert.equal(await page.locator('.studio-text-model').count(),41);
  console.log('PASS navegação mobile e ausência de modo clássico');
  const cdp=await ctx.newCDPSession(page);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
  await page.locator('#v4Stage [data-layer-id=qa-text]').scrollIntoViewIfNeeded();
