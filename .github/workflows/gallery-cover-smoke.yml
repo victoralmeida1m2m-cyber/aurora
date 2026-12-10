@@ -1,0 +1,22 @@
+name: Aurora Gallery Covers QA
+on:
+  push:
+    branches: [aurora-gallery-rc, aurora-studio]
+    paths: ['index.html','tests/gallery-cover-smoke.mjs','.github/workflows/gallery-cover-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: if ! command -v google-chrome >/dev/null; then npx playwright install --with-deps chromium; fi
+      - run: node tests/gallery-cover-smoke.mjs
