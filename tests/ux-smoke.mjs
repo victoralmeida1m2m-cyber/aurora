@@ -7,7 +7,7 @@ const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{s
 const base='http://127.0.0.1:8765/';
 const key='aurora-studio-v1';
 const categories=['content','media','buttons','design','layout','motion'];
-const schema={content:['target','text','font','weight','size','color','align'],media:[],buttons:['target','buttonText','fill','buttonColor','border','destination'],design:['background','backgroundStyle'],layout:['target','layout'],motion:['motion','duration','delay','mediaMotion']};
+const schema={content:['target','text','font','weight','size','color','align'],media:[],buttons:['target','buttonText','fill','buttonColor','border','destination'],design:['background','backgroundStyle'],layout:['target'],motion:['mediaMotion']};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let browser;
 try {
@@ -38,13 +38,15 @@ try {
   assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),name);
   await visible('#v4Panel');
   assert.equal(await page.locator('.inspector [data-pane]:visible').count(),0);
-  const actual=await page.locator('#v4Panel [data-editor-field]').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorField));for(const field of schema[name])assert(actual.includes(field),name+' missing '+field);if(name==='layout')assert(!actual.includes('x')&&!actual.includes('y'));
+  const actual=await page.locator('#v4Panel [data-editor-field]').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorField));for(const field of schema[name])assert(actual.includes(field),name+' missing '+field);if(name==='layout'){assert(!actual.includes('x')&&!actual.includes('y'));assert.equal(await page.locator('#v4Panel .studio510-layout-tile').count(),6);for(const label of ['←','↔','→','↑','↕','↓'])await page.locator('#v4Panel').getByRole('button',{name:label,exact:true}).waitFor({state:'visible'});}
+  if(name==='motion'){const tiles=page.locator('#v4Panel .studio46-motion');assert.equal(await tiles.count(),10);const selected=await tiles.evaluateAll(nodes=>nodes.find(n=>n.parentElement.getAttribute('aria-pressed')==='true')?.dataset.motion);assert(selected);if(!['none','parallax'].includes(selected))for(const field of ['duration','delay'])assert(actual.includes(field),'motion missing '+field);}
   assert.deepEqual(await page.locator('.inspector-tabs button').allTextContents(),['Texto','Mídia','Botões','Fundo','Layout','Animação','Elementos gráficos']);
   if(name==='buttons')assert.equal(await page.locator('#v4Panel .studio-style-grid button:visible').count(),8);
   if(name==='media'){const panel=page.locator('#v4Panel');await panel.getByRole('button',{name:'Imagem',exact:true}).waitFor({state:'visible'});await panel.getByRole('button',{name:'Vídeo MP4',exact:true}).waitFor({state:'visible'});if(await panel.locator('.studio500-media-meta').count())for(const field of ['target','fit','filter-brightness','filter-contrast','filter-saturation','filter-warmth','focusX','focusY'])assert(actual.includes(field),'media missing '+field);}
   await hidden('#v41Insert');
   assert.equal(await page.locator('.inspector .v4-handle:visible,.v41-layers:visible').count(),0);
  };
+ const openShapes=async()=>{await click('#studio46ElementsButton');const shapes=page.locator('#v4Panel .sg-legacy');if(!await shapes.evaluate(e=>e.open))await shapes.locator(':scope > summary').click();};
  const chooseFont=async name=>{await click('#studio561-font-toggle');const menu=page.locator('.studio552-font-options:visible');await menu.getByRole('searchbox').fill(name);const option=menu.getByRole('option',{name,exact:true});await option.hover();assert.equal(await menu.locator('.studio552-font-caption').textContent(),'Prévia · '+name);await option.click();};
  const allTabs=async compat=>{for(const name of categories)await tab(name,compat);await tab('content',compat)};
  const showProjects=async()=>{if(!(await page.locator('#studioChapterPanel').isVisible()))await click('#studioRailProjects');await visible('#studioChapterPanel');await hidden('#studioEditPanel')};
@@ -129,7 +131,7 @@ try {
  assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');await page.locator('#editor-backgroundStyle').selectOption('linear');assert.equal((await currentChapter()).backgroundStyle.kind,'linear');assert((await page.locator('#preview').evaluate(e=>e.style.background)).includes('linear-gradient'));await tab('buttons');
  await page.locator('#editor-buttonText').fill('Continuar QA');await page.locator('#editor-buttonText').blur();
  assert.equal((await active()).chapters[0].buttonLayout.action.label,'Continuar QA');
- await page.locator('#v4Panel .studio-style-grid button').first().click();await page.locator('#v4Panel').getByRole('button',{name:'+ Adicionar botão',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='button'));await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Círculo',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='shape'));await tab('media');
+ await page.locator('#v4Panel .studio-style-grid button').first().click();await page.locator('#v4Panel').getByRole('button',{name:'+ Adicionar botão',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='button'));await openShapes();await page.locator('#v4Panel').getByRole('button',{name:'Círculo',exact:true}).click();assert((await currentChapter()).composition.layers.some(l=>l.type==='shape'));await tab('media');
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNUDjBiIAUwkaR6VMOohiGlAQAsJQDFnQvqrAAAAABJRU5ErkJggg==','base64');
  const chooserPromise=page.waitForEvent('filechooser');await page.locator('#v4Panel').getByRole('button',{name:'Imagem',exact:true}).click();const chooser=await chooserPromise;await chooser.setFiles({name:'livre.png',mimeType:'image/png',buffer:png});await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].composition.layers.some(l=>l.type==='image'));const filterFold=page.locator('#v4Panel .media496-fold').filter({has:page.locator('summary',{hasText:'Tratamento de imagem'})});if(!await filterFold.evaluate(e=>e.open))await filterFold.locator('summary').click();await page.locator('#v4Panel').getByRole('button',{name:'Cinema',exact:true}).click();await page.locator('#v4Panel').getByRole('button',{name:'P&B',exact:true}).click();assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').mediaFilter.saturation,0);assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').mediaFilter.warmth,0);const framingFold=page.locator('#v4Panel .media496-fold').filter({has:page.locator('summary',{hasText:'Enquadramento'})});if(!await framingFold.evaluate(e=>e.open))await framingFold.locator('summary').click();await page.locator('#editor-fit').selectOption('fill');assert.equal((await currentChapter()).composition.layers.find(l=>l.type==='image').fit,'fill');await page.locator('#editor-target').selectOption('image');await page.locator('#imageFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('aurora-studio-v1')).projects.at(-1).chapters[0].image.startsWith('studio-image:'),null,{timeout:10000});
@@ -216,7 +218,7 @@ try {
  await click('#studioRailModels');await visible('#templateDialog[open]');
  await page.locator('#templateList .gallery-template').filter({hasText:'Tela vazia'}).click();
  assert.equal((await currentChapter()).composition.enabled,true);assert.equal((await currentChapter()).composition.layers.length,0);
- await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
+ await openShapes();await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
  const one=(await currentChapter()).composition.layers[0].id;
  await page.locator('#v4Panel').getByRole('button',{name:'Círculo',exact:true}).click();
  const two=(await currentChapter()).composition.layers[1].id;
@@ -270,9 +272,9 @@ try {
  await page.waitForFunction(k=>{const d=JSON.parse(localStorage.getItem(k));return d.projects[d.active].logo?.startsWith('data:image/png')},key);
  await page.locator('dialog[open]').getByRole('button',{name:'Inserir logotipo na arte',exact:true}).click();
  assert((await currentChapter()).composition.layers.some(l=>l.name==='Logotipo'&&l.src.startsWith('data:image/png')));
- await tab('motion');await page.locator('#editor-motion').selectOption('slide');assert.equal((await currentChapter()).creative.motion,'slide');
+ await tab('motion');await page.locator('#v4Panel .studio46-motion[data-motion=slide]').locator('..').click();assert.equal((await currentChapter()).creative.motion,'slide');
  await page.locator('#editor-duration').evaluate(e=>{e.value='1.5';e.dispatchEvent(new Event('change',{bubbles:true}))});assert.equal((await currentChapter()).creative.duration,1.5);
- await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#v4Panel').getByRole('button',{name:'Reproduzir animação',exact:true}).click();
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#v4Panel').getByRole('button',{name:'Reproduzir prévia',exact:true}).click();
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.locator('#studio46Chapters').getByRole('button',{name:'+ Capítulo',exact:true}).click();assert.equal((await active()).chapters.length,2);
  await page.locator('#studio46Chapters .studio46-chapter').first().click();await click('.inspector-tabs [data-tab=buttons]');await visible('#v4Panel');assert.equal(await page.locator('#editor-target').count(),0);
@@ -313,7 +315,7 @@ try {
  await page.locator('#studio46Chapters').getByRole('button',{name:'+ Capítulo',exact:true}).click();assert.equal((await active()).chapters.length,2);await page.locator('#studio46Chapters .studio46-chapter').first().click();
  await page.locator('#studio47Batch').check();await color('#456789');assert.equal((await active()).chapters[1].designOverrides.bgColor,'#456789');assert.equal((await currentChapter()).composition.background,'#456789');
  assert((await active()).quickColors.recent.includes('#456789'));
- await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
+ await openShapes();await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
  const shape47=(await currentChapter()).composition.layers[0].id;
  assert.equal(await page.locator('#studio47Property').inputValue(),'fill');
  await color('#123456');assert.equal((await layer(shape47)).fill,'#123456');
@@ -431,7 +433,7 @@ try {
  await click('#studioRailModels');await visible('#templateDialog[open]');
  await page.locator('#templateList .gallery-template').filter({hasText:'Tela vazia'}).click();
  await visible('#studio47Palette');
- await click('#studio46ElementsButton');await page.locator('#v4Panel').getByText('Elementos editoriais',{exact:true}).click();
+ await openShapes();await page.locator('#v4Panel').getByText('Elementos editoriais',{exact:true}).click();
  await page.locator('#v4Panel').getByRole('button',{name:'Estrela',exact:true}).click();
  const star48=(await currentChapter()).composition.layers.at(-1).id;assert.equal((await layer(star48)).mask,'custom');assert.equal((await layer(star48)).points.length,10);
  await click('.inspector-tabs [data-tab=content]');await click('#studioAddText');
@@ -494,7 +496,7 @@ try {
  await keyPress('ArrowRight');mixed=await currentChapter();assert(mixed.nativeEdits.title.x>nx&&mixed.nativeEdits.text.x>ny);
  await page.reload();await visible('#headline');await page.locator('#headline').click();assert.equal(await page.locator('#studioSelectionBox').getAttribute('data-selection-count'),'2');
  await keyPress('Control+Shift+g');mixed=await currentChapter();assert(!mixed.nativeEdits.title.group&&!mixed.nativeEdits.text.group);
- await click('#studio46ElementsButton');await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
+ await openShapes();await page.locator('#v4Panel').getByRole('button',{name:'Retângulo',exact:true}).click();
  const free=(await currentChapter()).composition.layers.at(-1).id;
  await page.locator('#headline').click();await page.locator('#v4Stage [data-layer-id="'+free+'"]').click({modifiers:['Shift']});
  await page.locator('#studio46Context').getByRole('button',{name:'Agrupar (2)',exact:true}).click();
