@@ -1,0 +1,38 @@
+name: Aurora 5.8.1 cutout asset import
+on:
+  push:
+    branches: [aurora-studio]
+    paths:
+      - '.github/workflows/aurora-581-cutout.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: aurora-studio
+      - name: Import generated and cut-out Adobe assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p studio-assets/mockup-581
+          curl --fail --location --silent --show-error --max-time 45 'https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:5e0773c2-c48a-416d-b89a-86bbb8ca94e6' -o studio-assets/mockup-581/tee.png
+          curl --fail --location --silent --show-error --max-time 45 'https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:864c56eb-665c-45c3-85b8-70416f4de21e' -o studio-assets/mockup-581/bottle.png
+          curl --fail --location --silent --show-error --max-time 45 'https://photoshop-api.adobe.io/v2/short-url/urn:aaid:ps:US:0097c63d-3564-41a6-a833-78528a512705' -o studio-assets/mockup-581/poster.png
+          python3 - <<'PY'
+          import pathlib,struct
+          for path in pathlib.Path('studio-assets/mockup-581').glob('*.png'):
+              b=path.read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n'
+              w,h,depth,ctype=struct.unpack('>IIBB',b[16:26])
+              assert min(w,h)>=1700 and ctype==6 and depth==8
+              print(path.name,w,h,len(b))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add studio-assets/mockup-581/*.png
+          git diff --cached --quiet || git commit -m 'Aurora 5.8.1: add three independent Adobe transparent cutouts'
+          git push origin HEAD:aurora-studio
