@@ -47,3 +47,16 @@ html[data-studio-skin] .studio600-create-head>button{background:#ECEAE4;color:#1
 @media(min-width:901px){html[data-tool-rail][data-rail-mode] .workspace>.canvas{min-height:calc(100dvh - 84px);padding:12px clamp(10px,2vw,26px) 14px;gap:8px}html[data-flow-motion=true] .workspace>.canvas #previewWrap{max-width:min(100%,980px)}}
 @media(max-width:700px){.studio600-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.studio600-create-footer{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.studio600-type,.studio46-chapter{transition:none!important;transform:none!important}}
+
+/* 6.0.1 — contextual ordering, no layer panel */
+.studio601-order-menu{position:relative;flex:0 0 auto}
+.studio601-order-menu>summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;padding:7px 10px;border:1px solid #CBD3C7;background:#ECEAE4;color:#19382E;border-radius:7px;font-size:11px;font-weight:600;white-space:nowrap}
+.studio601-order-menu>summary::-webkit-details-marker{display:none}
+.studio601-order-menu>summary:after{content:"⌄";font-size:11px}
+.studio601-order-menu[open]>summary{background:#D8E2C8}
+.studio601-order-pop{position:absolute;top:calc(100% + 5px);left:0;z-index:10015;display:grid;min-width:218px;gap:4px;padding:6px;background:#F7F4EE;border:1px solid #CBD3C7;border-radius:9px;box-shadow:0 10px 25px #19382e28}
+.studio601-order-menu:not([open])>.studio601-order-pop{display:none}
+html[data-studio-skin] .workspace>.canvas .studio601-order-pop button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;white-space:normal;text-align:left;padding:7px 10px}
+.studio601-order-pop small{font-size:9px;color:#53675B}
+.studio601-order-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.studio601-order-grid button{white-space:normal;min-width:0;font-size:11px}
