@@ -1,7 +1,7 @@
 name: Aurora Gallery Covers QA
 on:
   push:
-    branches: [aurora-gallery-rc, aurora-studio]
+    branches: [aurora-6.0.2-rc, aurora-gallery-rc, aurora-studio]
     paths: ['index.html','tests/gallery-cover-smoke.mjs','.github/workflows/gallery-cover-smoke.yml']
   workflow_dispatch:
 permissions:

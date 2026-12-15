@@ -17,13 +17,13 @@ try{
  const cards=page.locator('#fgGrid .studio530-project-card'),card=name=>cards.filter({has:page.locator('.fg-card-caption strong',{hasText:name})});
  assert.equal(await cards.count(),3);
  for(const label of ['Editar capa','Favoritar','Pasta','Arquivar','Duplicar','Lixeira'])await card('QA Horizontal').getByRole('button',{name:new RegExp(label)}).waitFor({state:'visible'});
- const brand=gallery.locator('.fg-brand-logo');await brand.evaluate(e=>e.decode());assert((await brand.getAttribute('src')).endsWith('aurora-logo-official.svg'));
+ const brand=gallery.locator('.fg-brand-logo');await brand.evaluate(e=>e.decode());assert((await brand.getAttribute('src')).endsWith('aurora-brand-2026.svg'));
  await page.locator('#fgSearch').fill('QA Vertical');assert.equal(await cards.count(),1);await page.locator('#fgSearch').fill('');assert.equal(await cards.count(),3);
  assert.equal(await page.locator('#fgGrid .studio-gallery-composition').count(),2);
  assert.equal(await card('QA Sem arte').locator('.studio-gallery-cover.has-art').count(),0);
- const background=await gallery.evaluate(e=>getComputedStyle(e).backgroundImage);assert(background.includes('linear-gradient')&&background.includes('radial-gradient'));
+ const background=await gallery.evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(background,'rgb(247, 244, 238)');
  for(const [name,ratio] of [['QA Horizontal',1280/720],['QA Vertical',1080/1920]]){const f=card(name).locator('.studio-gallery-composition');const b=await f.boundingBox();assert(Math.abs(b.width/b.height-ratio)<.05,name+' aspect ratio');}
- console.log('PASS three individual covers, distinct artwork, fallback and blue-white gradient');
+ console.log('PASS three individual covers, distinct artwork, fallback and brand off-white');
  const original=await state();await card('QA Horizontal').getByRole('button',{name:'Editar capa',exact:true}).click();let dialog=page.locator('.studio-gallery-cover-dialog[open]');await dialog.waitFor({state:'visible'});
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');x.fillStyle='#cd326d';x.fillRect(0,0,320,200);return c.toDataURL('image/png').split(',')[1]});
  await dialog.locator('input[type=file]').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});

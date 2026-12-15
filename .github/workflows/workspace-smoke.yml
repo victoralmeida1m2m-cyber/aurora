@@ -1,7 +1,7 @@
 name: Aurora Creative Workspace QA
 on:
   push:
-    branches: [aurora-workspace-rc, aurora-studio, aurora-5.6.1-rc]
+    branches: [aurora-6.0.2-rc, aurora-workspace-rc, aurora-studio, aurora-5.6.1-rc]
     paths:
       - 'index.html'
       - 'tests/workspace-smoke.mjs'

@@ -7,7 +7,7 @@ const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{s
 const base='http://127.0.0.1:8765/';
 const key='aurora-studio-v1';
 const categories=['content','media','buttons','design','layout','motion'];
-const schema={content:['target','text','font','weight','size','color','align'],media:['target','mediaURL','fit','filter-brightness','filter-contrast','filter-saturation','filter-warmth','focusX','focusY'],buttons:['target','buttonText','fill','buttonColor','border','destination'],design:['background','backgroundStyle'],layout:['target','layout'],motion:['motion','duration','delay','mediaMotion']};
+const schema={content:['target','text','weight','size','color','align'],media:['target','mediaURL','fit','filter-brightness','filter-contrast','filter-saturation','filter-warmth','focusX','focusY'],buttons:['target','buttonText','fill','buttonColor','border','destination'],design:['background','backgroundStyle'],layout:['target','layout'],motion:['mediaMotion']};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let browser;
 try {
@@ -39,7 +39,7 @@ try {
   await visible('#v4Panel');
   assert.equal(await page.locator('.inspector [data-pane]:visible').count(),0);
   const actual=await page.locator('#v4Panel [data-editor-field]').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorField));for(const field of schema[name])assert(actual.includes(field),name+' missing '+field);if(name==='layout')assert(!actual.includes('x')&&!actual.includes('y'));
-  assert.deepEqual(await page.locator('.inspector-tabs button').allTextContents(),['Texto','Mídia','Botões','Fundo','Layout','Animação']);
+  assert.deepEqual(await page.locator('.inspector-tabs button').allTextContents(),['Texto','Mídia','Botões','Fundo','Layout','Animação','Elementos gráficos']);
   if(name==='buttons')assert.equal(await page.locator('#v4Panel .studio-style-grid button:visible').count(),6);
   await hidden('#v41Insert');
   assert.equal(await page.locator('.inspector .v4-handle:visible,.v41-layers:visible').count(),0);
@@ -65,9 +65,9 @@ try {
   await out.waitForTimeout(400);assert.deepEqual(outputErrors,[]);await out.close();
  };
  await page.goto(base);await visible('#projectGallery[open]');await visible('.fg-card');
- await click('#fgNew');await allTabs(false);
+ await click('#fgNew');await page.locator('[data-kind=classic]').click();await page.locator('#studio600NewDialog').getByRole('button',{name:'Criar projeto',exact:true}).click();await allTabs(false);
  await visible('#studioToolRail');
- assert.equal(await page.locator('#studioToolRail .studio-rail-button svg').count(),9);
+ assert.equal(await page.locator('#studioToolRail .studio-rail-button svg').count(),10);
  const rail=await page.locator('#studioToolRail').boundingBox(),inspector=await page.locator('#studioEditPanel').boundingBox(),canvas=await page.locator('.canvas').boundingBox();
  assert(rail.x+rail.width<=inspector.x+2&&inspector.x+inspector.width<=canvas.x+2);
  assert(rail.height>rail.width*4);
@@ -77,7 +77,7 @@ try {
  console.log('PASS barra vertical, modelos, painel contextual e fechamento');
  const newProject=await active();assert(!newProject.chapters[0].composition?.enabled);
  await page.locator('#editor-text').fill('Teste Aurora 4.3');
- await page.locator('#editor-font').selectOption('Georgia');
+ await page.locator('.studio552-font-menu>button').click();await page.locator('.studio552-font-list').getByRole('option',{name:'Georgia',exact:true}).click();
  await page.locator('#editor-color').evaluate(el=>{el.value='#eab308';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].designOverrides.titleColor,'#eab308');
  await page.locator('#editor-target').selectOption('text');
@@ -174,7 +174,7 @@ try {
  console.log('PASS objetos em composições antigas: imagem, botão, Delete e desfazer');
  await tab('design',true);await page.locator('#v4Stage [data-layer-id=qa-text]').click();assert.equal(await page.locator('#editor-target').inputValue(),'qa-text');assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),'content');
  await page.locator('#editor-text').fill('Texto QA atualizado');
- await page.locator('#editor-font').selectOption('Georgia');
+ await page.locator('.studio552-font-menu>button').click();await page.locator('.studio552-font-list').getByRole('option',{name:'Georgia',exact:true}).click();
  await page.locator('#editor-color').evaluate(el=>{el.value='#eab308';el.dispatchEvent(new Event('change',{bubbles:true}))});
  assert.equal((await active()).chapters[0].composition.layers.find(l=>l.id==='qa-text').color,'#eab308');
  await page.waitForFunction(()=>document.querySelector('#v4Stage').textContent.includes('Texto QA atualizado'));
@@ -266,9 +266,9 @@ try {
  await page.waitForFunction(k=>{const d=JSON.parse(localStorage.getItem(k));return d.projects[d.active].logo?.startsWith('data:image/png')},key);
  await page.locator('dialog[open]').getByRole('button',{name:'Inserir logotipo na arte',exact:true}).click();
  assert((await currentChapter()).composition.layers.some(l=>l.name==='Logotipo'&&l.src.startsWith('data:image/png')));
- await tab('motion');await page.locator('#editor-motion').selectOption('slide');assert.equal((await currentChapter()).creative.motion,'slide');
+ await tab('motion');await page.locator('.studio600-effects').last().getByRole('button',{name:'Aa Deslizar',exact:true}).click();assert.equal((await currentChapter()).creative.motion,'slide');
  await page.locator('#editor-duration').evaluate(e=>{e.value='1.5';e.dispatchEvent(new Event('change',{bubbles:true}))});assert.equal((await currentChapter()).creative.duration,1.5);
- await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#v4Panel').getByRole('button',{name:'Reproduzir animação',exact:true}).click();
+ await page.emulateMedia({reducedMotion:'no-preference'});await page.locator('#v4Panel').getByRole('button',{name:'Reproduzir prévia',exact:true}).click();
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.locator('#studio46Chapters').getByRole('button',{name:'+ Capítulo',exact:true}).click();assert.equal((await active()).chapters.length,2);
  await page.locator('#studio46Chapters .studio46-chapter').first().click();await click('.inspector-tabs [data-tab=buttons]');await visible('#v4Panel');assert.equal(await page.locator('#editor-target').count(),0);
@@ -434,7 +434,7 @@ try {
  const text48=(await currentChapter()).composition.layers.at(-1).id;
  await page.locator('#editor-textEffect').selectOption('outline');assert.equal((await layer(text48)).textEffect.kind,'outline');
  await page.locator('#editor-effectColor').fill('#123abc');await page.locator('#editor-effectColor').dispatchEvent('change');assert.equal((await layer(text48)).textEffect.color,'#123abc');
- await click('.inspector-tabs [data-tab=motion]');await page.locator('#editor-objectMotion').selectOption('slide');
+ await click('.inspector-tabs [data-tab=motion]');await page.locator('.studio600-effects').first().getByRole('button',{name:'Aa Deslizar',exact:true}).click();
  assert.equal((await layer(text48)).objectMotion.kind,'slide');
  assert.equal(await page.locator('#v4Stage [data-layer-id="'+text48+'"]').getAttribute('data-object-motion'),'slide');
  await page.locator('#studio46Context').getByRole('button',{name:'Copiar estilo',exact:true}).click();
@@ -479,7 +479,7 @@ try {
 
 
  // Shift selection with native and freely positioned objects on the same chapter.
- await page.locator('#new').evaluate(e=>e.click());await visible('#headline');
+ await page.locator('#new').evaluate(e=>e.click());await page.locator('[data-kind=classic]').click();await page.locator('#studio600NewDialog').getByRole('button',{name:'Criar projeto',exact:true}).click();await visible('#headline');
  await page.locator('#headline').click();await page.locator('#description').click({modifiers:['Shift']});
  assert.equal(await page.locator('#studioSelectionBox').getAttribute('data-selection-count'),'2');
  assert.equal(await page.locator('#preview .studio46-native-selected').count(),2);

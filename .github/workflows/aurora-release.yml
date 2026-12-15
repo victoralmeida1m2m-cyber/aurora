@@ -1,0 +1,29 @@
+name: Aurora 6.0.2 release checks
+on:
+  push:
+    branches: [aurora-6.0.2-rc, aurora-studio]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/release-unit.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: if ! command -v google-chrome >/dev/null; then npx playwright install --with-deps chromium; fi
+      - run: node tests/release-browser.mjs

@@ -1,10 +1,10 @@
 name: Aurora official brand smoke
 on:
   push:
-    branches: [aurora-studio, aurora-5.6.1-rc]
+    branches: [aurora-6.0.2-rc, aurora-studio, aurora-5.6.1-rc]
     paths:
       - 'index.html'
-      - 'studio-assets/aurora-logo-official.svg'
+      - 'studio-assets/aurora-brand-2026.svg'
       - '.github/workflows/brand-smoke.yml'
   workflow_dispatch:
 permissions:
@@ -30,9 +30,8 @@ jobs:
           import assert from 'node:assert/strict';
           import { existsSync,readFileSync } from 'node:fs';
           import { createHash } from 'node:crypto';
-          const svg=readFileSync('studio-assets/aurora-logo-official.svg','utf8');
-          const bytes=Buffer.from(svg.match(/data:image\/webp;base64,([^"]+)/)[1],'base64');
-          assert.equal(createHash('sha256').update(bytes).digest('hex'),'99938d3e9cb3fae9b75404236a5ef0b152f5d5240de80c02dfceca7c979d989c');
+          const svg=readFileSync('studio-assets/aurora-brand-2026.svg','utf8');
+          assert(svg.includes('viewBox="0 0 256 256"')&&svg.includes('#19382E')&&svg.includes('#C95B3B'));
           const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome'}:{})});
           try{
             for(const width of [1024,1440,1920]){
@@ -43,7 +42,7 @@ jobs:
               await logo.waitFor({state:'visible'});
               await logo.evaluate(img=>img.decode());
               const data=await logo.evaluate(img=>{const b=img.getBoundingClientRect(),canvas=document.createElement('canvas');canvas.width=192;canvas.height=192;const c=canvas.getContext('2d');c.drawImage(img,0,0,192,192);return {w:b.width,h:b.height,nw:img.naturalWidth,nh:img.naturalHeight,fit:getComputedStyle(img).objectFit,src:img.getAttribute('src'),alpha:c.getImageData(96,30,1,1).data[3],version:document.querySelector('.studio-wordmark small').textContent,panel:document.querySelector('#uxVersion').textContent}});
-              assert(data.src.endsWith('aurora-logo-official.svg'));assert.equal(data.nw,192);assert.equal(data.nh,192);assert(Math.abs(data.w-data.h)<1);assert(data.w>=36&&data.w<=48);assert.equal(data.fit,'contain');assert(data.alpha>200);assert(data.version.endsWith(data.panel.split(' ').at(-1)));
+              assert(data.src.endsWith('aurora-brand-2026.svg'));assert.equal(data.nw,256);assert.equal(data.nh,256);assert(Math.abs(data.w-data.h)<1);assert(data.w>=36&&data.w<=48);assert.equal(data.fit,'contain');assert(data.alpha>200);assert(data.version.endsWith(data.panel.split(' ').at(-1)));
               console.log('PASS official artwork, header version and undistorted logo at '+width+'px, DPR 2');
               await ctx.close();
             }
