@@ -40,7 +40,7 @@ try {
   assert.equal(await page.locator('.inspector [data-pane]:visible').count(),0);
   const actual=await page.locator('#v4Panel [data-editor-field]').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorField));for(const field of schema[name])assert(actual.includes(field),name+' missing '+field);if(name==='layout'){assert(!actual.includes('x')&&!actual.includes('y'));assert(await page.locator('.studio510-layout-tile').count()===6)}if(name==='media'&&await page.locator('.media496-selected').count()&&!(await page.locator('.media496-selected').textContent()).includes('Nenhum arquivo'))for(const f of ['fit','filter-brightness','filter-contrast','filter-saturation','filter-warmth','focusX','focusY'])assert(actual.includes(f),'loaded media missing '+f);
   assert.deepEqual(await page.locator('.inspector-tabs button').allTextContents(),['Texto','Mídia','Botões','Fundo','Layout','Animação','Elementos gráficos']);
-  if(name==='buttons')assert.equal(await page.locator('#v4Panel .studio-style-grid button:visible').count(),6);
+  if(name==='buttons')assert.equal(await page.locator('#v4Panel .studio-style-grid button:visible').count(),8);
   await hidden('#v41Insert');
   assert.equal(await page.locator('.inspector .v4-handle:visible,.v41-layers:visible').count(),0);
  };
