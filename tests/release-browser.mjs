@@ -28,7 +28,8 @@ try{
  console.log('PASS new project, actual keyboard stacking, undo, animation play/pause/seek/stop');
  await p.reload();if(await p.locator('#projectGallery').isVisible())await p.locator('#fgClose').click();assert.equal(await order(),'abc');
  await p.locator('#uxHeaderPreview').click();
- await p.waitForFunction(()=>document.querySelector('.studio-preview-dialog iframe')?.contentDocument?.querySelector('[data-layer-id=b] .v4-content')?.getAnimations().some(a=>a.currentTime>50&&a.playState==='running'));
+ const motionFrame=await (await p.locator('.studio-preview-dialog[open] iframe').elementHandle()).contentFrame();
+ await motionFrame.waitForFunction(()=>document.querySelector('[data-layer-id=b] .v4-content')?.getAnimations().some(a=>a.currentTime>50&&a.playState==='running'));
  await p.locator('.studio-preview-dialog').getByRole('button',{name:'Voltar à edição'}).click();
  console.log('PASS live motion in generated HTML preview');
  for(const fmt of ['html','png','jpg','zip']){await p.locator('#uxExportOpen').click();await p.locator('input[name=uxFormat][value='+fmt+']').check();const ev=p.waitForEvent('download',{timeout:45000});await p.locator('#uxExportGo').click();const dl=await ev,b=await readFile(await dl.path());assert(b.length>100);if(fmt==='html'){assert(b.toString().includes('Aurora QA'));assert(b.toString().includes('data-object-motion="slide"'))}if(fmt==='png'){assert.equal(b.subarray(1,4).toString(),'PNG');assert.equal(b.readUInt32BE(16),1080);assert.equal(b.readUInt32BE(20),1350)}if(fmt==='jpg')assert.equal(b.readUInt16BE(0),0xffd8);if(fmt==='zip')assert.equal(b.subarray(0,2).toString(),'PK')}

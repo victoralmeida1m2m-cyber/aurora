@@ -627,7 +627,7 @@ function studio603SaveState(ok){
  $('saved').textContent=ok?'Salvo neste navegador':studio602Conflict?'Conflito entre abas':'Alterações não salvas';
 }
 window.addEventListener('beforeunload',e=>{
- if(studio603Unsaved&&!studio602Conflict){e.preventDefault();e.returnValue=true}
+ if(!studio540StorageReadFailed&&(studio603Unsaved||studioTextDraft?.dirty())&&!studio602Conflict){e.preventDefault();e.returnValue=true}
 });
 function studio603RecoveryDownload(){
  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({projects,active})],{type:'application/json'}));
@@ -1842,14 +1842,23 @@ function studioOpenText(target){
   if(studioTextDraft?.form===form)studioTextDraft=null;
   if(focus&&returnFocus?.isConnected)returnFocus.focus();
  }
- studioTextDraft={form,chapter,close,place};
+ const initialValue=field.value;studioTextDraft={form,chapter,close,place,dirty:()=>initialValue!==field.value};
+ function commitText(update){
+  const value=field.value;
+  if(studioWriteObjects(update)){close();return}
+  if(studio602Conflict||uploading||exporting)return;
+  if(!form.isConnected){
+   const fresh=legacy?id:v4Doc()?.layers.find(item=>item.id===id);
+   if(fresh){studioOpenText(fresh);const retry=studioTextDraft?.form.querySelector('textarea');if(retry)retry.value=value}
+  }
+ }
  form.onsubmit=event=>{
   event.preventDefault();
   if(current()!==chapter){close();return}
-  if(legacy){if(!legacyInput)return;editorWrite(()=>{chapter[id==='name'?'name':id]=field.value},true);close();return;}
+  if(legacy){if(!legacyInput)return;commitText(()=>{chapter[id==='name'?'name':id]=field.value});return;}
   const layer=v4Doc()?.layers.find(item=>item.id===id);
   if(!layer||layer.locked){close();return}
-  if(layer.text===field.value||studioWriteObjects(()=>{layer.text=field.value}))close();
+  if(layer.text===field.value)close();else commitText(()=>{layer.text=field.value});
  };
  form.addEventListener('keydown',event=>{
   if(event.key==='Escape'){event.stopPropagation();close(true)}
@@ -3842,6 +3851,7 @@ function studio603Tools(){
   const k=e.key.toLowerCase();
   if(k==='s'){
    e.preventDefault();if(uploading||exporting||studioGesture||v4Drag||studio552Marquee||studio602Conflict)return;
+   if(studioTextDraft){studioTextDraft.form.requestSubmit();return}
    if(document.activeElement?.isContentEditable)document.activeElement.blur();
    save();if(!studio603Unsaved)notice('Alterações salvas neste navegador.');
   }else if(k==='y'&&!e.target.closest('input,textarea,select,[contenteditable=true]')){e.preventDefault();restoreEdit(true)}
