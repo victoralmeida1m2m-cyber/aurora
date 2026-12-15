@@ -60,3 +60,16 @@ html[data-studio-skin] .workspace>.canvas .studio601-order-pop button{display:fl
 .studio601-order-pop small{font-size:9px;color:#53675B}
 .studio601-order-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 .studio601-order-grid button{white-space:normal;min-width:0;font-size:11px}
+
+/* 6.0.3 · Salvamento, recuperação e páginas */
+#studio603Unsaved:not([hidden]){position:fixed;z-index:2147483646;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;max-width:calc(100vw - 40px);border:1px solid #F7CBAA;border-radius:12px;background:#642C1B;color:#fff;font:600 13px/1.4 var(--aurora-body,sans-serif);box-shadow:0 8px 24px #19382E30}
+#studio603Unsaved button,.studio603-actions button{font-size:12px;padding:6px 10px;background:#F7F4EE;color:#19382E;border:1px solid #B3C4B6;border-radius:7px;white-space:nowrap}
+#studio603Unsaved button:hover,.studio603-actions button:hover{background:#D8E2C8}
+.studio600-pages-head{flex-wrap:wrap;gap:6px}
+.studio600-pages-head strong{font-variant-numeric:tabular-nums}
+#studio603Recovery select{width:100%;min-width:0;max-width:100%;padding:10px}
+#studio603Recovery button,#studio602Conflict button{margin:6px 6px 0 0;white-space:normal}
+#studio603Recovery,#studio602Conflict{max-width:min(540px,90vw);line-height:1.5}
+#studio603Recovery p,#studio602Conflict p{margin:12px 0}
+#studio603Recovery button:disabled{opacity:.55}
+#studio600NewDialog input:focus-visible,.studio603-actions button:focus-visible,.studio601-order-menu summary:focus-visible{outline:2px solid #C95B3B;outline-offset:2px}
