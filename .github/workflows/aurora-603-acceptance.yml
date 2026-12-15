@@ -1,0 +1,43 @@
+name: Aurora 6.0.3 acceptance
+on:
+  push:
+    branches: [aurora-6.0.3-rc]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chrome, firefox]
+    env:
+      ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Unit and release checks
+        run: |
+          node tests/release-unit.mjs
+          node --test tests/stability-603.mjs
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pulseaudio pulseaudio-utils ffmpeg poppler-utils fonts-liberation unzip
+          npm install --no-save --no-package-lock --ignore-scripts puppeteer-core@24.35.0 @puppeteer/browsers@2.11.0
+          node_modules/.bin/browsers install "$ENGINE@stable" --path "$RUNNER_TEMP/browser"
+      - name: Audio, video, exports, storage, layout and editing
+        run: |
+          pulseaudio --start --exit-idle-time=-1
+          export CHROME_BIN=$(find "$RUNNER_TEMP/browser" -type f -name chrome -print -quit)
+          export FIREFOX_BIN=$(find "$RUNNER_TEMP/browser" -type f -name firefox -print -quit)
+          for mode in media classic heavy large workspace editing
+          do
+            node tests/acceptance-603.mjs "$ENGINE" "$mode"
+          done

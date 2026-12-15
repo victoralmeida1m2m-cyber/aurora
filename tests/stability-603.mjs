@@ -113,3 +113,12 @@ test('exported motion observes each scene element and starts visible effects',()
  engine.attach([scene],[{motion:'slide',mediaMotion:'none',duration:1}]);
  assert.equal(observed.length,1);assert.equal(started.length,1);assert.equal(started[0].duration,1000)
 });
+
+test('font URLs request supported weights without altering local families',()=>{
+ const fontSpec=new Function(['const fontOptions=','fontOptions.push(','const studio603FontMax=','function fontSpec(','function weightValue('].map(source).join('\n')+'\nreturn fontSpec')();
+ assert.equal(fontSpec('UnifrakturCook',400),'UnifrakturCook:wght@700');
+ assert.equal(fontSpec('Space Grotesk',900),'Space+Grotesk:wght@700');
+ assert.equal(fontSpec('Manrope',900),'Manrope:wght@800');
+ assert.equal(fontSpec('Manrope',500),'Manrope:wght@500');
+ assert.equal(fontSpec('Georgia',400),'');
+});
