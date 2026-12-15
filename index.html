@@ -2143,12 +2143,32 @@ function studio497AudioPanel(panel,item){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)studio497MutePreview();else if(typeof pv!=='undefined'&&pv){for(const v of pv.querySelectorAll('video'))if(v.dataset.studio498Ready==='true'&&v.dataset.studio498Paused!=='true'&&v.dataset.studio498Inactive!=='true'&&v.paused){delete v.dataset.studio498Attempted;studio498Play(v)}}});
 let studio496MediaOpen={framing:true,filters:false,maintenance:false};
 function studio496MediaFold(panel,key,label){const d=v4Node('details','media496-fold');d.open=studio496MediaOpen[key];d.append(v4Node('summary','',label));d.ontoggle=()=>{if(d.isConnected)studio496MediaOpen[key]=d.open};panel.append(d);return d}
+async function studio602ImportImageURL(value){
+ if(uploading||exporting||studio602Conflict)return;
+ let source;try{source=new URL(value);if(source.protocol!=='https:'||source.username||source.password)throw Error()}catch{notice('Informe uma URL HTTPS direta de uma imagem.');return}
+ const p=project(),ch=current(),max=15*1024*1024;let ref='',saved=false;uploading=true;notice('Importando imagem por link…');
+ try{
+  const res=await fetch(source.href,{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
+  if(!res.ok)throw Error('O endereço não disponibilizou a imagem.');
+  const type=(res.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();if(!['image/png','image/jpeg','image/webp'].includes(type))throw Error('Use um link direto para PNG, JPEG ou WebP.');
+  if(Number(res.headers.get('content-length'))>max)throw Error('Imagem maior que 15 MB.');
+  const reader=res.body?.getReader();if(!reader)throw Error('Resposta sem imagem.');const parts=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();throw Error('Imagem maior que 15 MB.')}parts.push(value)}
+  const img=await createImageBitmap(new Blob(parts,{type}));const cv=document.createElement('canvas');try{const ratio=Math.min(1,3840/Math.max(img.width,img.height));cv.width=Math.max(1,Math.round(img.width*ratio));cv.height=Math.max(1,Math.round(img.height*ratio));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height)}finally{img.close()}
+  ref=await studio48StoreCanvas(cv,type==='image/jpeg'?'image/jpeg':'image/png',.95);
+  if(project()!==p||current()!==ch||studio602Conflict)throw Error('O projeto mudou durante a importação.');
+  uploading=false;let selectedRef;const ratio=cv.width/cv.height;const fmt=studio48Format(p.canvasFormat),aspect=ratio*fmt.h/fmt.w,w=Math.min(65,50*aspect),h=Math.min(50,65/aspect);
+  saved=studioWriteObjects(()=>{studioEnsureObjects();v4InsertLayer('image',{name:'Imagem por link',src:ref,w,h,fit:'contain'});selectedRef={kind:'layer',id:v4Primary().id};studioSelection=selectedRef;editorTarget.media=selectedRef.id});
+  if(saved){studioSelect(selectedRef,true,true);notice('Imagem importada e salva neste navegador.')}else throw Error('Não foi possível salvar a imagem.');
+ }catch(e){notice('Importação não concluída: '+(e.name==='TypeError'?'o site não permite importar por link. Baixe a imagem e importe o arquivo.':e.message))}
+ finally{uploading=false;if(ref&&!saved){try{await studio48ImageStore('readwrite',ref);const u=studio48ImageCache.get(ref);if(u)URL.revokeObjectURL(u);studio48ImageCache.delete(ref)}catch{}}}
+}
+
 function editorMedia(panel){
  const c=current(),p=project(),d={...ensure(p).design,...editorOverrides(c.designOverrides)};
  const add=editorSection(panel,'Adicionar mídia','Importe arquivos do seu computador.');
  const grid=v4Node('div','media496-import-grid');
  for(const [kind,label,icon] of [['image','Imagem','M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 16l5-5 4 4 3-3 6 6M15 8h.01'],['video','Vídeo MP4','M3 5h18v14H3zM10 8l6 4-6 4z']]){const btn=v4Btn('',()=>studio46Upload(kind));btn.append(studioToolIcon(icon),v4Node('span','',label));grid.append(btn)}
- add.append(grid,v4Node('p','subtle','PNG, JPG ou WebP • MP4'));
+ add.append(grid,v4Node('p','subtle','PNG, JPG ou WebP • MP4'));const link=editorField(add,'Link direto da imagem','mediaURL','','url',{placeholder:'https://…'});add.append(v4Btn('Importar por link',()=>studio602ImportImageURL(link.value.trim())));
  const library=editorSection(panel,'Biblioteca','Reutilize suas mídias ou crie uma composição.');
  const lib=v4Node('div','media496-actions');lib.append(v4Btn('Biblioteca de mídias',()=>v4Library(false)),v4Btn('Composições fotográficas',studio48PhotoDialog));library.append(lib);
  const edit=editorSection(panel,'Editar mídia do capítulo');const item=editorChoose(edit,'media','Mídia selecionada');if(item){

@@ -26,4 +26,5 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: if ! command -v google-chrome >/dev/null; then npx playwright install --with-deps chromium; fi
+      - run: if ! command -v pdfinfo >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
       - run: node tests/release-browser.mjs

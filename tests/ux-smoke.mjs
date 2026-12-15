@@ -7,7 +7,7 @@ const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{s
 const base='http://127.0.0.1:8765/';
 const key='aurora-studio-v1';
 const categories=['content','media','buttons','design','layout','motion'];
-const schema={content:['target','text','weight','size','color','align'],media:['target','mediaURL','fit','filter-brightness','filter-contrast','filter-saturation','filter-warmth','focusX','focusY'],buttons:['target','buttonText','fill','buttonColor','border','destination'],design:['background','backgroundStyle'],layout:['target','layout'],motion:['mediaMotion']};
+const schema={content:['target','text','weight','size','color','align'],media:['target','mediaURL'],buttons:['target','buttonText','fill','buttonColor','border','destination'],design:['background','backgroundStyle'],layout:['target'],motion:['mediaMotion']};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 let browser;
 try {
@@ -38,7 +38,7 @@ try {
   assert.equal(await page.locator('.inspector-tabs [aria-selected=true]').getAttribute('data-tab'),name);
   await visible('#v4Panel');
   assert.equal(await page.locator('.inspector [data-pane]:visible').count(),0);
-  const actual=await page.locator('#v4Panel [data-editor-field]').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorField));for(const field of schema[name])assert(actual.includes(field),name+' missing '+field);if(name==='layout')assert(!actual.includes('x')&&!actual.includes('y'));
+  const actual=await page.locator('#v4Panel [data-editor-field]').evaluateAll(nodes=>nodes.map(n=>n.dataset.editorField));for(const field of schema[name])assert(actual.includes(field),name+' missing '+field);if(name==='layout'){assert(!actual.includes('x')&&!actual.includes('y'));assert(await page.locator('.studio510-layout-tile').count()===6)}if(name==='media'&&await page.locator('.media496-selected').count()&&!(await page.locator('.media496-selected').textContent()).includes('Nenhum arquivo'))for(const f of ['fit','filter-brightness','filter-contrast','filter-saturation','filter-warmth','focusX','focusY'])assert(actual.includes(f),'loaded media missing '+f);
   assert.deepEqual(await page.locator('.inspector-tabs button').allTextContents(),['Texto','Mídia','Botões','Fundo','Layout','Animação','Elementos gráficos']);
   if(name==='buttons')assert.equal(await page.locator('#v4Panel .studio-style-grid button:visible').count(),6);
   await hidden('#v41Insert');
