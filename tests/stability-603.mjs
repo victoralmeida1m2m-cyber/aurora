@@ -99,3 +99,17 @@ test('ZIP contains UTF-8 content and matching CRC',async()=>{
 test('raster format and empty file validation',()=>{
  for(const [fmt,type] of [['png','image/png'],['jpg','image/jpeg']]){const b=new Blob(['img'],{type});assert.equal(api.studio540CheckRaster(b,fmt),b);assert.throws(()=>api.studio540CheckRaster(new Blob([],{type}),fmt))}
 });
+test('exported motion observes each scene element and starts visible effects',()=>{
+ const observed=[],started=[];
+ const scene={
+  getBoundingClientRect:()=>({top:0,bottom:600,height:600}),
+  querySelectorAll:()=>[],hasAttribute:()=>false,
+  querySelector:s=>s==='.scene-copy'?{animate:(frames,options)=>{started.push(options);return {cancel(){}}}}:null
+ };
+ class Observer{observe(node){assert.equal(node,scene);observed.push(node)}}
+ const win={IntersectionObserver:Observer,innerHeight:900,addEventListener(){}};
+ const reduced={matches:false,addEventListener(){}};
+ const engine=new Function('matchMedia','window','document','IntersectionObserver','requestAnimationFrame',source('function studio520Engine(')+';return studio520Engine()')(()=>reduced,win,{hidden:false,addEventListener(){}},Observer,()=>1);
+ engine.attach([scene],[{motion:'slide',mediaMotion:'none',duration:1}]);
+ assert.equal(observed.length,1);assert.equal(started.length,1);assert.equal(started[0].duration,1000)
+});

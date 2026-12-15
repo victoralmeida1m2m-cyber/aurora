@@ -1052,7 +1052,7 @@ function studio520Engine(){
   function schedule(){if(!raf)raf=requestAnimationFrame(update)}
   function visible(st){const r=st.scene.getBoundingClientRect();return r.bottom>0&&r.top<(window.innerHeight||document.documentElement.clientHeight)}
   function sync(){for(const st of states){if(!reduced.matches&&!document.hidden&&visible(st))enter(st);else stop(st)}schedule()}
-  if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const e of entries){const st=states.find(x=>x.scene===e.target);if(!st)continue;if(e.isIntersecting)enter(st);else stop(st)}schedule()},{threshold:0});states.forEach(st=>observer.observe(st));window.addEventListener('scroll',schedule,{passive:true})}else window.addEventListener('scroll',sync,{passive:true});
+  if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const e of entries){const st=states.find(x=>x.scene===e.target);if(!st)continue;if(e.isIntersecting)enter(st);else stop(st)}schedule()},{threshold:0});states.forEach(st=>observer.observe(st.scene));window.addEventListener('scroll',schedule,{passive:true})}else window.addEventListener('scroll',sync,{passive:true});
   window.addEventListener('resize',sync,{passive:true});document.addEventListener('visibilitychange',sync);if(reduced.addEventListener)reduced.addEventListener('change',sync);else reduced.addListener?.(sync);sync();
   return {states,stopAll:()=>states.forEach(stop)}
  }
