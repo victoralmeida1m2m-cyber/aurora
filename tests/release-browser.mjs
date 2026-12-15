@@ -18,6 +18,16 @@ try{
  const created=await active();assert.equal(created.name,'QA Flow');assert.deepEqual(created.canvasFormat,{w:1080,h:1350});assert.equal((await state()).projects.length,count+1);
  const seed=await state();seed.projects[seed.active].chapters[0].composition.layers=[{id:'a',type:'shape',name:'Fundo',x:8,y:8,w:34,h:30,fill:'#19382E',opacity:100},{id:'b',type:'text',name:'Texto QA',text:'Aurora QA',font:'Arial',weight:700,color:'#C95B3B',x:45,y:8,w:45,h:20,size:5,opacity:100,objectMotion:{kind:'slide',duration:3,delay:0,repeat:'1'}},{id:'c',type:'shape',name:'Forma',x:50,y:50,w:30,h:30,fill:'#D8E2C8',opacity:100}];
  await p.evaluate(({k,d})=>localStorage.setItem(k,JSON.stringify(d)),{k:key,d:seed});await p.reload();if(await p.locator('#projectGallery').isVisible())await p.locator('#fgClose').click();
+ const words=p.locator('#v4Stage [data-layer-id=b] .v4-words');
+ await words.scrollIntoViewIfNeeded();
+ const point=await words.evaluate(node=>{const range=document.createRange();range.selectNodeContents(node);const r=range.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]});
+ await p.mouse.dblclick(...point,{delay:65});
+ await p.locator('.studio-text-inline textarea').fill('Alteração temporária');
+ await p.keyboard.press('Control+s');
+ assert.equal((await active()).chapters[0].composition.layers[1].text,'Alteração temporária');
+ await p.locator('#undoEdit').click();
+ assert.equal((await active()).chapters[0].composition.layers[1].text,'Aurora QA');
+ console.log('PASS double click across inspector reflow, save and undo');
  await p.locator('#v4Stage [data-layer-id=b]').click();await p.locator('#preview').focus();await p.keyboard.press('Shift+PageUp');
  const order=async()=> (await active()).chapters[0].composition.layers.map(x=>x.id).join('');
  assert.equal(await order(),'acb');await p.keyboard.press('Shift+PageDown');assert.equal(await order(),'abc');await p.keyboard.press('Control+Shift+PageDown');assert.equal(await order(),'bac');await p.keyboard.press('Control+z');assert.equal(await order(),'abc');

@@ -2556,6 +2556,9 @@ function studioSetupObjects(){
   if(event.target.closest('.studio-object-actions'))return;
   if(uxTesting||uploading||exporting||event.button!==0||studioGesture||studio552Marquee)return;
   const handle=event.target.dataset.objectHandle,ref=handle?studioSelection:studioHit(event);
+  const previous=lastPress;
+  lastPress={chapter:current(),ref:handle||event.shiftKey?null:ref,x:event.clientX,y:event.clientY,time:event.timeStamp};
+  firstClick=previous&&previous.chapter===current()&&event.timeStamp-previous.time<1000&&Math.hypot(previous.x-event.clientX,previous.y-event.clientY)<8?previous:null;
   if(!handle&&(!ref||(studio552Backdrop(ref)&&!event.altKey))){studio552MarqueeStart(event,ref);return}
   event.preventDefault();event.stopImmediatePropagation();
   if(event.shiftKey&&!handle){studio46Toggle(ref);return}const prior=studioGroupSelected(),keep=prior.length>1&&prior.some(r=>studioGroupKey(r)===studioGroupKey(ref));if(!keep)studioSelect(ref,false,true);else{studioSelection=ref;pv.focus({preventScroll:true});studioDrawSelection();studio46Context()}const node=studioObjectNode(ref),l=studioObjectLayer(ref);if(!node||l?.locked)return;
@@ -2596,8 +2599,15 @@ function studioSetupObjects(){
   preview();v4Refresh();pv.focus({preventScroll:true});
  };
  pv.addEventListener('pointerup',event=>finish(event),true);pv.addEventListener('pointercancel',event=>finish(event,true),true);pv.addEventListener('lostpointercapture',event=>finish(event,true),true);
- pv.addEventListener('click',event=>{if(!uxTesting&&!event.target.closest('.studio-object-actions')){event.preventDefault();event.stopImmediatePropagation()}},true);
- pv.addEventListener('dblclick',event=>{if(uxTesting)return;const ref=studioHit(event)||studioSelection;if(!ref)return;studioSelect(ref,true);const layer=studioObjectLayer(ref);if(layer?.type==='text'||layer?.type==='button')studioOpenText(layer);else if(ref.kind==='native'&&['title','text'].includes(ref.id))studioOpenText(ref.id);else $('editor-buttonText')?.focus()},true);
+ // Opening the inspector can move the canvas between the two clicks.
+ let firstClick=null,lastPress=null;
+ pv.addEventListener('click',event=>{
+  if(uxTesting||event.target.closest('.studio-object-actions'))return;
+  event.preventDefault();event.stopImmediatePropagation()
+ },true);
+ pv.addEventListener('dblclick',event=>{if(uxTesting||uploading||exporting||event.shiftKey||event.target.closest('.studio-object-actions,.studio-object-handle'))return;
+ const first=firstClick?.chapter===current()?firstClick.ref:null;firstClick=null;lastPress=null;
+ const ref=first&&studioObjectNode(first)?first:studioHit(event)||studioSelection;if(!ref)return;studioSelect(ref,true);const layer=studioObjectLayer(ref);if(layer?.type==='text'||layer?.type==='button')studioOpenText(layer);else if(ref.kind==='native'&&['title','text'].includes(ref.id))studioOpenText(ref.id);else $('editor-buttonText')?.focus()},true);
  document.addEventListener('keydown',event=>{
   if(uxTesting||exporting||uploading||event.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]'))return;
   if(event.key==='Escape'&&(studioGesture||studio552Marquee)){event.preventDefault();finish({pointerId:(studioGesture||studio552Marquee).pointer},true);return}
